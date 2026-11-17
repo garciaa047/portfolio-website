@@ -33,6 +33,9 @@ export interface Project {
   slug: string;
   title: string;
   summary: string;
+  /** A phrase from the summary to underline in red pen on the card.
+      Must match the summary's text exactly. */
+  penMark?: string;
   tags: string[];
   github?: string;
   live?: string;
@@ -67,6 +70,7 @@ export const projects: Project[] = [
     title: "PandaPlaceRL: robotic pick-and-place",
     summary:
       "A Franka Panda arm in MuJoCo learns pick-and-place from a sparse reward. SAC with hindsight experience replay and a six-stage curriculum. 96 to 100% success on three randomized suites, converging in about 400k steps.",
+    penMark: "96 to 100% success",
     tags: [
       "Python",
       "MuJoCo",
@@ -96,6 +100,7 @@ export const projects: Project[] = [
     title: "Doodle classifier, built from scratch",
     summary:
       "A feedforward network in raw NumPy, manual backpropagation included. 96% test accuracy on five-class doodle recognition, 94.5 to 97.7% on every held-out class. No frameworks.",
+    penMark: "96% test accuracy",
     tags: ["Python", "NumPy", "Pillow", "Tkinter"],
     github:
       "https://github.com/garciaa047/Neural-Network-Doodle-Recognition-System",

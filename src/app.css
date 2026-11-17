@@ -302,6 +302,13 @@
   text-underline-offset: 0.22em;
 }
 
+/* Hand-drawn pen marks (Pen.tsx, drawn by rough-notation). The library
+   writes its stroke colour as an attribute; this rule overrides it so
+   the ink follows the theme. */
+.rough-annotation path {
+  stroke: var(--annotation);
+}
+
 /* Asterism: the old typographer's section divider. */
 .asterism {
   font-family: var(--font-serif);
@@ -368,6 +375,35 @@
 }
 .nav-link.is-active {
   color: var(--text-strong) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Page turns: moving between the front page, a dossier, and the record
+   runs as a view transition (see useRoute in App.tsx). The old page
+   fades to bare paper, then the new one rises onto it. Browsers without
+   the API just swap pages; reduced-motion skips the transition in JS.  */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation: page-out var(--dur-base) var(--ease-precise) both;
+}
+::view-transition-new(root) {
+  animation: page-in var(--dur-slow) var(--ease-out) 120ms both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 /* App-level layout helpers: mostly responsive collapses for the

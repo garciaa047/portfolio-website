@@ -4,6 +4,7 @@ import { Tag } from "../components/Tag";
 import { CornerMarks } from "../components/Decor";
 import { Annotation, Asterism } from "../components/Apparatus";
 import { LinkArrow } from "../components/LinkArrow";
+import { Pen } from "../components/Pen";
 import { SectionHeader } from "../components/SectionHeader";
 import { DoodleLab } from "../components/doodle/DoodleLab";
 import { ReplayTheater } from "../components/pandaplace/ReplayTheater";
@@ -26,7 +27,9 @@ export function ProjectPage({
   const project = projects.find((p) => p.slug === slug);
 
   React.useEffect(() => {
-    window.scrollTo(0, 0);
+    // Instant, not the root's smooth scroll: the page turn should open
+    // on the top of the dossier, not on a scroll still in flight.
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [slug]);
 
   return (
@@ -101,7 +104,7 @@ function DoodleBody({ theme }: { theme: "light" | "dark" }) {
       >
         The trained weights, running in your browser. Draw in the tray and
         the sketch is preprocessed and pushed through the network every
-        70&nbsp;ms. The activations you see are real.
+        70&nbsp;ms. <Pen>The activations you see are real.</Pen>
       </p>
 
       <DoodleLab theme={theme} />
@@ -241,7 +244,10 @@ function PandaPlaceBody() {
           the closed gripper.
         </MethodNote>
         <MethodNote n="iv" title="The result">
-          96 to 100% across three held-out suites of 50 episodes, with object
+          <Pen type="circle" nowrap padding={[3, 7]}>
+            96 to 100%
+          </Pen>{" "}
+          across three held-out suites of 50 episodes, with object
           and goal fully randomized, in about 400k steps and 1.5 hours on CPU.
           85% of goals need a real grasp and lift. The last stage turns off
           every aid, so these are cold-start rollouts of the policy above.

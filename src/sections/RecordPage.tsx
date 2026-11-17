@@ -21,7 +21,8 @@ export function RecordPage({
   onToggleTheme: () => void;
 }) {
   React.useEffect(() => {
-    window.scrollTo(0, 0);
+    // Instant, so the page turn opens at the top (see ProjectPage).
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   return (

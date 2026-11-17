@@ -3,6 +3,7 @@ import { Tag } from "./Tag";
 import { LinkArrow } from "./LinkArrow";
 import { CornerMarks } from "./Decor";
 import { Annotation } from "./Apparatus";
+import { penned } from "./Pen";
 import { NeuralNetMark } from "./marks/NeuralNetMark";
 import { RobotArmMark } from "./marks/RobotArmMark";
 import type { Project } from "../data";
@@ -34,6 +35,7 @@ export function ProjectCard({
   slug,
   title,
   summary,
+  penMark,
   tags = [],
   github,
   live,
@@ -143,7 +145,7 @@ export function ProjectCard({
             maxWidth: "var(--measure)",
           }}
         >
-          {summary}
+          {penned(summary, penMark)}
         </p>
 
         {annotation && (

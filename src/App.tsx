@@ -1,4 +1,5 @@
 import React from "react";
+import { flushSync } from "react-dom";
 import { NavBar } from "./components/NavBar";
 import { Hero } from "./sections/Hero";
 import { Projects } from "./sections/Projects";
@@ -48,10 +49,42 @@ function getRoute(): Route {
   return { name: "home" };
 }
 
+/** Which page a route shows. Two routes with the same key are the same
+    page, e.g. the front page at #projects and at #experience. */
+function pageKey(route: Route): string {
+  return route.name === "project" ? `project/${route.slug}` : route.name;
+}
+
 function useRoute() {
   const [route, setRoute] = React.useState<Route>(getRoute);
+  const pageRef = React.useRef(pageKey(route));
+
   React.useEffect(() => {
-    const onHash = () => setRoute(getRoute());
+    const onHash = () => {
+      const next = getRoute();
+      const samePage = pageKey(next) === pageRef.current;
+      pageRef.current = pageKey(next);
+
+      // A change of page runs as a view transition, styled as a page
+      // turn in app.css. Anchor jumps within a page, browsers without
+      // the API, and reduced-motion users get the plain swap.
+      const start = (
+        document as Document & {
+          startViewTransition?: (update: () => void) => unknown;
+        }
+      ).startViewTransition;
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      if (samePage || !start || reduce) {
+        setRoute(next);
+        return;
+      }
+      // flushSync, so the new page (and its scroll-to-top effect) is in
+      // the DOM before the browser takes the "after" snapshot.
+      start.call(document, () => flushSync(() => setRoute(next)));
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -67,12 +100,13 @@ export function App() {
 
   // Landing on home via an in-page anchor, like "#projects" from a
   // dossier's back link. The section does not exist yet when the browser
-  // tries to scroll to it, so finish the jump after render.
+  // tries to scroll to it, so finish the jump after render. Instant, so
+  // the page turn opens on the section instead of scrolling to it.
   React.useEffect(() => {
     if (route.name !== "home") return;
     const id = window.location.hash.replace(/^#/, "");
     if (!id) return;
-    document.getElementById(id)?.scrollIntoView();
+    document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
   }, [route.name]);
 
   // Gallery absent, as in a fresh clone. Send the stale link home rather
