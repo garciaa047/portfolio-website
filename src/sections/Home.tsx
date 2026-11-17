@@ -10,18 +10,18 @@ import { useLiveDoodle } from "../components/exhibits/useLiveDoodle";
 import { experience, profile, projects, type Project } from "../data";
 
 /** The drawing surface's width. Set in app.css so it can track the
-    viewport: the front page is sized to fit one screen. */
+    window: the front page is sized to fit one screen. */
 const TRAY = "var(--tray)";
-/** Footage is sized to stand level with the tray beside it. */
-const REEL = "min(100%, calc((var(--tray) + 26px) * 4 / 3))";
+/** Footage takes the tray's outer width, so the two figures line up. */
+const REEL = "calc(var(--tray) + 26px)";
 
 /**
  * Home: the whole front page as one sheet, sized to fit a single screen
- * on a laptop or desktop so there is nothing to scroll. Who I am on the
- * left; the two projects as working exhibits, the trained policy on film
- * and the classifier ready to be drawn on; experience as a strip along
- * the bottom. The long-form material lives on each project's dossier.
- * On narrower screens it becomes an ordinary scrolling column.
+ * on a laptop or desktop so there is nothing to scroll. Who I am and
+ * where I've worked on the left; on the right the two projects as working
+ * exhibits, the trained policy on film and the classifier ready to be
+ * drawn on. The long-form material lives on each project's dossier. On
+ * narrower screens it becomes an ordinary scrolling column.
  */
 export function Home({ theme }: { theme: "light" | "dark" }) {
   return (
@@ -31,8 +31,8 @@ export function Home({ theme }: { theme: "light" | "dark" }) {
         <div
           className="texture-backdrop wire-grid fade-radial"
           style={{
-            ["--fade-x" as string]: "22%",
-            ["--fade-y" as string]: "34%",
+            ["--fade-x" as string]: "28%",
+            ["--fade-y" as string]: "32%",
           }}
         />
 
@@ -70,7 +70,7 @@ export function Home({ theme }: { theme: "light" | "dark" }) {
             )}
           </section>
 
-          <ExperienceStrip />
+          <ExperienceList />
         </div>
       </main>
 
@@ -91,7 +91,7 @@ function Identity() {
         <TypesetTitle
           text={profile.name}
           style={{
-            fontSize: "clamp(2.75rem, min(6vw, 9vh), 5.5rem)",
+            fontSize: "clamp(2.75rem, min(5.6vw, 8.5vh), 5.25rem)",
             fontWeight: "var(--weight-medium)",
             letterSpacing: "var(--tracking-display)",
             lineHeight: 0.98,
@@ -308,17 +308,12 @@ function DoodleExhibit({
             style={{ display: "block", width: "100%", height: "auto" }}
           />
         ) : (
-          /* The tray, and beside it the network's running verdict. */
-          <div className="doodle-bench">
-            {tray}
-            <div className="doodle-verdict">
-              <span className="mono-label">The network says</span>
-              {verdict}
-            </div>
-          </div>
+          tray
         )
       }
-    />
+    >
+      <div className="exhibit-verdict">{verdict}</div>
+    </Exhibit>
   );
 }
 
@@ -349,44 +344,25 @@ function Status({ children }: { children: React.ReactNode }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Experience: a strip of posts, newest first. Each is a button; its
-   description opens in a note above it, so the page never grows.      */
+/* Experience: one row per post, newest first. Each row is a button
+   that opens its description underneath; one open at a time.          */
 
-function ExperienceStrip() {
+function ExperienceList() {
   const [open, setOpen] = React.useState<number | null>(null);
-  const stripRef = React.useRef<HTMLElement>(null);
-
-  // Escape, or a click anywhere outside the strip, puts the note away.
-  React.useEffect(() => {
-    if (open === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
-    };
-    const onDown = (e: PointerEvent) => {
-      if (!stripRef.current?.contains(e.target as Node)) setOpen(null);
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onDown);
-    };
-  }, [open]);
 
   return (
     <section
       id="experience"
-      ref={stripRef}
       className="home-exp hero-enter"
-      style={{ ["--d" as string]: "1100ms" }}
+      style={{ ["--d" as string]: "1260ms" }}
     >
       <div className="exp-heading">
         <h2 className="mono-label">Experience</h2>
         <span aria-hidden="true" className="exp-rule" />
-        <span className="exp-hint">Select a role for the details</span>
+        <span className="exp-hint">select a role for the details</span>
       </div>
 
-      <div className="exp-strip">
+      <div className="exp-list">
         {experience.map((item, i) => {
           const isOpen = open === i;
           return (
@@ -398,24 +374,25 @@ function ExperienceStrip() {
                 aria-controls={`job-note-${i}`}
                 onClick={() => setOpen(isOpen ? null : i)}
               >
-                <span className="job-meta">
-                  {item.period}
-                  {item.current && (
-                    <span
-                      className="pulse-dot"
-                      role="img"
-                      aria-label="Current position"
-                    />
-                  )}
+                <span className="job-head">
+                  <span className="job-meta">
+                    <span>{item.period}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{item.org}</span>
+                    {item.current && (
+                      <span
+                        className="pulse-dot"
+                        role="img"
+                        aria-label="Current position"
+                      />
+                    )}
+                  </span>
+                  <span className="job-role">{item.role}</span>
                 </span>
-                <span className="job-role">{item.role}</span>
-                <span className="job-foot">
-                  <span className="job-org">{item.org}</span>
-                  <span className="job-more">
-                    {isOpen ? "Close" : "Details"}
-                    <span className="job-plus" aria-hidden="true">
-                      +
-                    </span>
+                <span className="job-more">
+                  {isOpen ? "Close" : "Details"}
+                  <span className="job-plus" aria-hidden="true">
+                    +
                   </span>
                 </span>
               </button>
@@ -423,19 +400,12 @@ function ExperienceStrip() {
               {/* Always in the page, shown by CSS: open on click here,
                   and laid out in full where the sheet runs to a second
                   screen (see app.css). */}
-              {(
-                <div
-                  id={`job-note-${i}`}
-                  className={`job-note${isOpen ? " is-open" : ""}`}
-                  role="note"
-                >
-                  <CornerMarks opacity={0.3} />
-                  <span className="mono-label">
-                    {item.role} · {item.org}
-                  </span>
-                  <p>{item.detail}</p>
-                </div>
-              )}
+              <p
+                id={`job-note-${i}`}
+                className={`job-note${isOpen ? " is-open" : ""}`}
+              >
+                {item.detail}
+              </p>
             </div>
           );
         })}

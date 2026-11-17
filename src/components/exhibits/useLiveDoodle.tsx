@@ -134,7 +134,7 @@ export function useLiveDoodle(
   );
 
   const verdict = model ? (
-    <PredictionPanel classNames={model.classNames} probs={probs} compact />
+    <PredictionPanel classNames={model.classNames} probs={probs} />
   ) : (
     <p
       style={{

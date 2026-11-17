@@ -33,7 +33,8 @@ export function PredictionPanel({
       style={{
         display: "flex",
         flexDirection: "column",
-        gap: compact ? "var(--space-2)" : "var(--space-3)",
+        // A parent can tighten the rows by setting --verdict-gap.
+        gap: compact ? "var(--space-2)" : "var(--verdict-gap, var(--space-3))",
         width: "100%",
       }}
     >
