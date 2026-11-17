@@ -1,10 +1,7 @@
 import React from "react";
 import { flushSync } from "react-dom";
 import { NavBar } from "./components/NavBar";
-import { Hero } from "./sections/Hero";
-import { Projects } from "./sections/Projects";
-import { Experience } from "./sections/Experience";
-import { Footer } from "./sections/Footer";
+import { Home } from "./sections/Home";
 import { RecordPage } from "./sections/RecordPage";
 import { ProjectPage } from "./sections/ProjectPage";
 import { useTheme } from "./useTheme";
@@ -149,12 +146,7 @@ export function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
       />
-      <main>
-        <Hero />
-        <Projects theme={theme} />
-        <Experience />
-      </main>
-      <Footer />
+      <Home theme={theme} />
     </div>
   );
 }

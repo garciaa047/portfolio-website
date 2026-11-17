@@ -33,8 +33,11 @@ export interface Project {
   slug: string;
   title: string;
   summary: string;
-  /** A phrase from the summary to underline in red pen on the card.
-      Must match the summary's text exactly. */
+  /** The summary cut to two sentences, for the front page's exhibits.
+      The dossier keeps the full summary. */
+  brief?: string;
+  /** A phrase to underline in red pen. Must appear word for word in
+      the brief (or in the summary, if there is no brief). */
   penMark?: string;
   tags: string[];
   github?: string;
@@ -70,6 +73,8 @@ export const projects: Project[] = [
     title: "PandaPlaceRL: robotic pick-and-place",
     summary:
       "A Franka Panda arm in MuJoCo learns pick-and-place from a sparse reward. SAC with hindsight experience replay and a six-stage curriculum. 96 to 100% success on three randomized suites, converging in about 400k steps.",
+    brief:
+      "A Franka Panda arm in MuJoCo learns pick-and-place from a sparse reward, with SAC, hindsight replay and a six-stage curriculum. 96 to 100% success on three randomized suites.",
     penMark: "96 to 100% success",
     tags: [
       "Python",
@@ -100,6 +105,8 @@ export const projects: Project[] = [
     title: "Doodle classifier, built from scratch",
     summary:
       "A feedforward network in raw NumPy, manual backpropagation included. 96% test accuracy on five-class doodle recognition, 94.5 to 97.7% on every held-out class. No frameworks.",
+    brief:
+      "A feedforward network in raw NumPy, backpropagation written by hand. 96% test accuracy on five-class doodle recognition. No frameworks.",
     penMark: "96% test accuracy",
     tags: ["Python", "NumPy", "Pillow", "Tkinter"],
     github:

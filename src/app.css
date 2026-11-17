@@ -406,28 +406,234 @@
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Front page (Home.tsx): one sheet. Identity and experience down the
+   left, the two project exhibits down the right, sized so the whole
+   page sits in about one laptop screen.                               */
+
+.home {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-grid {
+  position: relative;
+  z-index: 1;
+  max-width: 1320px;
+  margin: 0 auto;
+  /* Top padding clears the fixed nav bar. */
+  padding: calc(var(--space-9) + var(--space-2)) var(--gutter) var(--space-7);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-7);
+  row-gap: var(--space-7);
+  align-items: start;
+}
+
+.home-id {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.home-exp {
+  grid-column: 1;
+  grid-row: 2;
+}
+.home-plates {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* An exhibit: a live figure beside its abstract, on a raised sheet. */
+.exhibit {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-5) var(--space-6);
+  align-items: center;
+  padding: var(--space-5);
+  background: var(--surface-raised);
+  border: var(--border-hair);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition:
+    var(--t-colors),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+.exhibit:hover {
+  box-shadow: var(--shadow-paper);
+}
+
+.exhibit-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  /* A fixed width, the drawing tray's outer size, so the footage and
+     the tray line up and the column doesn't resize as media loads. */
+  width: 326px;
+  max-width: 100%;
+  justify-self: center;
+}
+.exhibit-figure figcaption {
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.exhibit-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.exhibit-title {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--dur-fast) var(--ease-precise);
+}
+.exhibit:hover .exhibit-title {
+  text-decoration-color: var(--line-hair);
+}
+.exhibit-title:hover {
+  text-decoration-color: var(--annotation-soft);
+}
+
+/* Experience rows: a <details> each. The summary is the one-line
+   entry; the paragraph beneath opens on click. */
+.exp-row {
+  border-bottom: var(--border-hair);
+}
+.exp-row summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  cursor: pointer;
+  list-style: none;
+}
+.exp-row summary::-webkit-details-marker {
+  display: none;
+}
+.exp-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.exp-meta {
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.exp-role {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--text-strong);
+}
+.exp-plus {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  line-height: 1;
+  color: var(--text-muted);
+  transition:
+    var(--t-transform),
+    color var(--dur-fast) var(--ease-precise);
+}
+.exp-row summary:hover .exp-plus {
+  color: var(--annotation);
+}
+.exp-row[open] .exp-plus {
+  transform: rotate(45deg);
+  color: var(--annotation);
+}
+.exp-row p {
+  padding: 0 var(--space-6) var(--space-4) 0;
+  color: var(--text-soft);
+  line-height: var(--leading-normal);
+}
+
+/* The footer, cut to one line. */
+.colophon {
+  position: relative;
+  z-index: 1;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--gutter) var(--space-5);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  border-top: var(--border-hair);
+}
+.colophon .mono-label {
+  font-size: var(--label-sm);
+}
+
+/* Below a wide laptop the two columns can't both breathe: one column,
+   with the exhibits ahead of the experience list. */
+@media (max-width: 1180px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    max-width: 860px;
+  }
+  .home-id,
+  .home-exp,
+  .home-plates {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .home-id {
+    order: 1;
+  }
+  .home-plates {
+    order: 2;
+  }
+  .home-exp {
+    order: 3;
+  }
+}
+
+/* On a phone the figure sits above its abstract. */
+@media (max-width: 700px) {
+  .exhibit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .colophon {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 /* App-level layout helpers: mostly responsive collapses for the
    grids that are inline-styled in the section components. */
 
 @media (max-width: 860px) {
-  .hero-grid {
-    grid-template-columns: 1fr !important;
-    text-align: left;
-  }
-  .hero-grid > div:last-child {
-    order: -1;
-  }
-  .project-grid,
-  .flagship-grid {
-    grid-template-columns: 1fr !important;
-  }
-  .flagship-grid > .flagship-plate {
-    order: -1;
-  }
   .about-grid {
     grid-template-columns: 1fr !important;
   }
-  .cv-row,
   .skills-row {
     grid-template-columns: 1fr !important;
     gap: var(--space-3) !important;
