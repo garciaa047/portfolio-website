@@ -4,33 +4,35 @@ import { CornerMarks } from "../components/Decor";
 import { EmailLink } from "../components/EmailLink";
 import { LinkArrow } from "../components/LinkArrow";
 import { penned } from "../components/Pen";
-import { Tag } from "../components/Tag";
 import { TypeLabel, TypesetTitle } from "../components/Typeset";
 import { PandaReel } from "../components/exhibits/PandaReel";
 import { useLiveDoodle } from "../components/exhibits/useLiveDoodle";
 import { experience, profile, projects, type Project } from "../data";
 
-/** Width of an exhibit's figure: the drawing tray's outer size, so the
-    footage and the tray line up down the page. */
-const FIGURE_WIDTH = 326;
+/** The drawing surface's width. Set in app.css so it can track the
+    viewport: the front page is sized to fit one screen. */
+const TRAY = "var(--tray)";
+/** Footage is sized to stand level with the tray beside it. */
+const REEL = "min(100%, calc((var(--tray) + 26px) * 4 / 3))";
 
 /**
- * Home: the whole front page as one sheet. Who I am and where I've worked
- * on the left; on the right the two projects as working exhibits, the
- * trained policy on film and the classifier ready to be drawn on. Built
- * to fit a laptop screen, so nothing important sits below a scroll. The
- * long-form material lives on each project's dossier.
+ * Home: the whole front page as one sheet, sized to fit a single screen
+ * on a laptop or desktop so there is nothing to scroll. Who I am on the
+ * left; the two projects as working exhibits, the trained policy on film
+ * and the classifier ready to be drawn on; experience as a strip along
+ * the bottom. The long-form material lives on each project's dossier.
+ * On narrower screens it becomes an ordinary scrolling column.
  */
 export function Home({ theme }: { theme: "light" | "dark" }) {
   return (
-    <>
+    <div className="home-shell">
       <main className="home">
         {/* Graph-paper backdrop, faded toward the edges. */}
         <div
           className="texture-backdrop wire-grid fade-radial"
           style={{
-            ["--fade-x" as string]: "28%",
-            ["--fade-y" as string]: "30%",
+            ["--fade-x" as string]: "22%",
+            ["--fade-y" as string]: "34%",
           }}
         />
 
@@ -55,10 +57,10 @@ export function Home({ theme }: { theme: "light" | "dark" }) {
                   key={p.slug}
                   project={p}
                   delay={520 + i * 160}
-                  caption="Trained policy, real footage"
+                  kind="real footage"
                   figure={
                     <PandaReel
-                      width={FIGURE_WIDTH}
+                      width={REEL}
                       still={p.still}
                       stillAlt={p.stillAlt}
                     />
@@ -68,12 +70,12 @@ export function Home({ theme }: { theme: "light" | "dark" }) {
             )}
           </section>
 
-          <ExperienceList />
+          <ExperienceStrip />
         </div>
       </main>
 
       <Colophon />
-    </>
+    </div>
   );
 }
 
@@ -89,7 +91,7 @@ function Identity() {
         <TypesetTitle
           text={profile.name}
           style={{
-            fontSize: "clamp(3.25rem, 6.2vw, 5.75rem)",
+            fontSize: "clamp(2.75rem, min(6vw, 9vh), 5.5rem)",
             fontWeight: "var(--weight-medium)",
             letterSpacing: "var(--tracking-display)",
             lineHeight: 0.98,
@@ -113,14 +115,8 @@ function Identity() {
       </div>
 
       <p
-        className="hero-enter"
-        style={{
-          ["--d" as string]: "780ms",
-          fontSize: "var(--text-lg)",
-          color: "var(--text-soft)",
-          maxWidth: "var(--measure-narrow)",
-          lineHeight: "var(--leading-normal)",
-        }}
+        className="home-tagline hero-enter"
+        style={{ ["--d" as string]: "780ms" }}
       >
         {profile.tagline}
       </p>
@@ -210,14 +206,15 @@ function Sep() {
 function Exhibit({
   project,
   figure,
-  caption,
+  kind,
   delay,
   children,
 }: {
   project: Project;
   /** The live figure: footage, or the drawing tray. */
   figure: React.ReactNode;
-  caption: string;
+  /** What the figure is, beside the number: "real footage", "live demo". */
+  kind: string;
   /** Entrance delay in ms. */
   delay: number;
   /** Set between the abstract and the links, e.g. the live verdict. */
@@ -231,13 +228,7 @@ function Exhibit({
     >
       <CornerMarks opacity={0.3} />
 
-      <figure className="exhibit-figure">
-        {figure}
-        <figcaption>
-          {project.figNo ? `${project.figNo}. ` : ""}
-          {caption}
-        </figcaption>
-      </figure>
+      <div className="exhibit-figure">{figure}</div>
 
       <div className="exhibit-body">
         <div
@@ -248,16 +239,13 @@ function Exhibit({
             gap: "var(--space-3)",
           }}
         >
-          <span className="mono-label">No. {project.index}</span>
+          <span className="mono-label">
+            No. {project.index} · {kind}
+          </span>
           {project.status && <Status>{project.status}</Status>}
         </div>
 
-        <h2
-          style={{
-            fontSize: "var(--text-2xl)",
-            fontWeight: "var(--weight-medium)",
-          }}
-        >
+        <h2>
           <a href={href} className="exhibit-title">
             {project.title}
           </a>
@@ -272,29 +260,9 @@ function Exhibit({
           {penned(project.brief ?? project.summary, project.penMark)}
         </p>
 
-        {children ?? (
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "var(--space-2)",
-            }}
-          >
-            {project.tags.slice(0, 5).map((t) => (
-              <Tag key={t}>{t}</Tag>
-            ))}
-          </div>
-        )}
+        {children}
 
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "var(--space-3) var(--space-5)",
-            paddingTop: "var(--space-3)",
-            borderTop: "var(--border-hair)",
-          }}
-        >
+        <div className="exhibit-links">
           <LinkArrow href={href}>Dossier</LinkArrow>
           {project.github && (
             <LinkArrow
@@ -323,7 +291,7 @@ function DoodleExhibit({
   theme: "light" | "dark";
   delay: number;
 }) {
-  const { tray, verdict, failed } = useLiveDoodle(theme);
+  const { tray, verdict, failed } = useLiveDoodle(theme, TRAY);
   const still =
     theme === "dark" && project.stillDark ? project.stillDark : project.still;
 
@@ -331,24 +299,26 @@ function DoodleExhibit({
     <Exhibit
       project={project}
       delay={delay}
-      caption={
-        failed ? (project.figCaption ?? "") : "The real weights. Draw on it."
-      }
+      kind={failed ? "still" : "live demo"}
       figure={
         failed && still ? (
           <img
             src={`${import.meta.env.BASE_URL}${still}`}
             alt={project.stillAlt ?? ""}
-            style={{ display: "block", width: FIGURE_WIDTH, height: "auto" }}
+            style={{ display: "block", width: "100%", height: "auto" }}
           />
         ) : (
-          tray
+          /* The tray, and beside it the network's running verdict. */
+          <div className="doodle-bench">
+            {tray}
+            <div className="doodle-verdict">
+              <span className="mono-label">The network says</span>
+              {verdict}
+            </div>
+          </div>
         )
       }
-    >
-      {/* A fixed floor, so the text doesn't jump when the bars appear. */}
-      <div style={{ minHeight: 148 }}>{verdict}</div>
-    </Exhibit>
+    />
   );
 }
 
@@ -379,56 +349,97 @@ function Status({ children }: { children: React.ReactNode }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Experience: one line per post; the detail opens on request.         */
+/* Experience: a strip of posts, newest first. Each is a button; its
+   description opens in a note above it, so the page never grows.      */
 
-function ExperienceList() {
+function ExperienceStrip() {
+  const [open, setOpen] = React.useState<number | null>(null);
+  const stripRef = React.useRef<HTMLElement>(null);
+
+  // Escape, or a click anywhere outside the strip, puts the note away.
+  React.useEffect(() => {
+    if (open === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(null);
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!stripRef.current?.contains(e.target as Node)) setOpen(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
+
   return (
     <section
       id="experience"
+      ref={stripRef}
       className="home-exp hero-enter"
-      style={{ ["--d" as string]: "1260ms" }}
+      style={{ ["--d" as string]: "1100ms" }}
     >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "var(--space-3)",
-          marginBottom: "var(--space-2)",
-        }}
-      >
+      <div className="exp-heading">
         <h2 className="mono-label">Experience</h2>
-        <span
-          aria-hidden="true"
-          style={{ flex: 1, height: 1, background: "var(--line-hair)" }}
-        />
+        <span aria-hidden="true" className="exp-rule" />
+        <span className="exp-hint">Select a role for the details</span>
       </div>
 
-      {experience.map((item) => (
-        <details key={`${item.org}-${item.period}`} className="exp-row">
-          <summary>
-            <span className="exp-head">
-              <span className="exp-meta">
-                {item.period} · {item.org}
-              </span>
-              <span className="exp-role">
-                {item.role}
-                {item.current && (
-                  <span
-                    className="pulse-dot"
-                    role="img"
-                    aria-label="Current position"
-                    style={{ marginLeft: "var(--space-3)" }}
-                  />
-                )}
-              </span>
-            </span>
-            <span className="exp-plus" aria-hidden="true">
-              +
-            </span>
-          </summary>
-          <p>{item.detail}</p>
-        </details>
-      ))}
+      <div className="exp-strip">
+        {experience.map((item, i) => {
+          const isOpen = open === i;
+          return (
+            <div key={`${item.org}-${item.period}`} className="job">
+              <button
+                type="button"
+                className={`job-button${isOpen ? " is-open" : ""}`}
+                aria-expanded={isOpen}
+                aria-controls={`job-note-${i}`}
+                onClick={() => setOpen(isOpen ? null : i)}
+              >
+                <span className="job-meta">
+                  {item.period}
+                  {item.current && (
+                    <span
+                      className="pulse-dot"
+                      role="img"
+                      aria-label="Current position"
+                    />
+                  )}
+                </span>
+                <span className="job-role">{item.role}</span>
+                <span className="job-foot">
+                  <span className="job-org">{item.org}</span>
+                  <span className="job-more">
+                    {isOpen ? "Close" : "Details"}
+                    <span className="job-plus" aria-hidden="true">
+                      +
+                    </span>
+                  </span>
+                </span>
+              </button>
+
+              {/* Always in the page, shown by CSS: open on click here,
+                  and laid out in full where the sheet runs to a second
+                  screen (see app.css). */}
+              {(
+                <div
+                  id={`job-note-${i}`}
+                  className={`job-note${isOpen ? " is-open" : ""}`}
+                  role="note"
+                >
+                  <CornerMarks opacity={0.3} />
+                  <span className="mono-label">
+                    {item.role} · {item.org}
+                  </span>
+                  <p>{item.detail}</p>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }

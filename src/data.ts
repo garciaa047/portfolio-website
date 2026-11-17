@@ -106,7 +106,7 @@ export const projects: Project[] = [
     summary:
       "A feedforward network in raw NumPy, manual backpropagation included. 96% test accuracy on five-class doodle recognition, 94.5 to 97.7% on every held-out class. No frameworks.",
     brief:
-      "A feedforward network in raw NumPy, backpropagation written by hand. 96% test accuracy on five-class doodle recognition. No frameworks.",
+      "A neural network in raw NumPy, backpropagation written by hand. 96% test accuracy, no frameworks.",
     penMark: "96% test accuracy",
     tags: ["Python", "NumPy", "Pillow", "Tkinter"],
     github:

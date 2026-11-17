@@ -28,7 +28,8 @@ export function ClipPlayer({
   onEnded,
 }: {
   clip: Clip;
-  width?: number;
+  /** Pixels, capped at the container; or any CSS width. */
+  width?: number | string;
   loop?: boolean;
   onEnded?: () => void;
 }) {
@@ -47,7 +48,7 @@ export function ClipPlayer({
       onPointerLeave={() => setHover(false)}
       style={{
         display: "block",
-        width: `min(${width}px, 100%)`,
+        width: typeof width === "number" ? `min(${width}px, 100%)` : width,
         aspectRatio: "4 / 3",
         borderRadius: "var(--radius-sm)",
         border: "var(--border-hair)",

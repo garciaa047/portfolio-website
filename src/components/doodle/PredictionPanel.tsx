@@ -10,9 +10,12 @@ const MIN_CONFIDENCE = 0.3; // below this the drawing is treated as unfinished
 export function PredictionPanel({
   classNames,
   probs,
+  compact = false,
 }: {
   classNames: string[];
   probs: Float32Array | null;
+  /** Narrow form: label and figure on one line, the bar beneath. */
+  compact?: boolean;
 }) {
   if (!probs) {
     return (
@@ -30,7 +33,7 @@ export function PredictionPanel({
       style={{
         display: "flex",
         flexDirection: "column",
-        gap: "var(--space-3)",
+        gap: compact ? "var(--space-2)" : "var(--space-3)",
         width: "100%",
       }}
     >
@@ -41,9 +44,9 @@ export function PredictionPanel({
             key={name}
             style={{
               display: "grid",
-              gridTemplateColumns: "9ch 1fr 5ch",
+              gridTemplateColumns: compact ? "1fr auto" : "9ch 1fr 5ch",
               alignItems: "center",
-              gap: "var(--space-3)",
+              gap: compact ? "3px var(--space-2)" : "var(--space-3)",
             }}
           >
             <span
@@ -61,7 +64,9 @@ export function PredictionPanel({
             <span
               style={{
                 position: "relative",
-                height: 7,
+                // Compact: the bar drops to its own line under the label.
+                ...(compact ? { gridColumn: "1 / -1", order: 1 } : {}),
+                height: compact ? 5 : 7,
                 border: "var(--border-hair)",
                 borderRadius: 2,
                 overflow: "hidden",

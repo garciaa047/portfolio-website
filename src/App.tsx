@@ -138,8 +138,16 @@ export function App() {
     );
   }
 
+  // The front page is a wider sheet than the reading pages; widening the
+  // container here keeps the nav bar's edges in line with it.
   return (
-    <div style={{ position: "relative", zIndex: 1 }}>
+    <div
+      style={{
+        position: "relative",
+        zIndex: 1,
+        ["--container" as string]: "1360px",
+      }}
+    >
       <NavBar
         brand={profile.name}
         items={navItems}

@@ -15,7 +15,8 @@ export function PandaReel({
   still,
   stillAlt,
 }: {
-  width: number;
+  /** Pixels, capped at the container; or any CSS width. */
+  width: number | string;
   still?: string;
   stillAlt?: string;
 }) {
@@ -45,7 +46,7 @@ export function PandaReel({
 
   const frame: React.CSSProperties = {
     display: "block",
-    width: `min(${width}px, 100%)`,
+    width: typeof width === "number" ? `min(${width}px, 100%)` : width,
     aspectRatio: "4 / 3",
     borderRadius: "var(--radius-sm)",
     border: "var(--border-hair)",

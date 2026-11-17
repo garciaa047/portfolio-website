@@ -17,21 +17,15 @@ export function CornerMarks({
   color?: string;
   opacity?: number;
 }) {
+  // The colour goes into each side's shorthand. Setting `borderColor`
+  // separately would mix shorthand and longhand, which React warns about
+  // when the colour changes between renders.
+  const line = `1px solid ${color}`;
   const corners: React.CSSProperties[] = [
-    { top: inset, left: inset, borderTop: "1px solid", borderLeft: "1px solid" },
-    { top: inset, right: inset, borderTop: "1px solid", borderRight: "1px solid" },
-    {
-      bottom: inset,
-      left: inset,
-      borderBottom: "1px solid",
-      borderLeft: "1px solid",
-    },
-    {
-      bottom: inset,
-      right: inset,
-      borderBottom: "1px solid",
-      borderRight: "1px solid",
-    },
+    { top: inset, left: inset, borderTop: line, borderLeft: line },
+    { top: inset, right: inset, borderTop: line, borderRight: line },
+    { bottom: inset, left: inset, borderBottom: line, borderLeft: line },
+    { bottom: inset, right: inset, borderBottom: line, borderRight: line },
   ];
   return (
     <>
@@ -43,7 +37,6 @@ export function CornerMarks({
             position: "absolute",
             width: size,
             height: size,
-            borderColor: color,
             opacity,
             pointerEvents: "none",
             ...c,

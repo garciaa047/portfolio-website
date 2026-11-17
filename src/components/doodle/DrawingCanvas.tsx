@@ -31,14 +31,32 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
     theme,
     onDraw,
     onClear,
+    onGhostEnd,
+    onUserInk,
+    sampleName,
+    size = "min(300px, 72vw)",
+    compact = false,
   }: {
     theme: "light" | "dark";
     /** Called (throttled upstream) with the model-facing canvas. */
     onDraw: (model: HTMLCanvasElement, drawing: boolean) => void;
     onClear: () => void;
+    /** Called when the ghost finishes a sample and holds it. */
+    onGhostEnd?: () => void;
+    /** Called when the visitor puts the pen down. */
+    onUserInk?: () => void;
+    /** Name of the sample the ghost is drawing, for the tray's label. */
+    sampleName?: string;
+    /** CSS width of the drawing surface; it stays square. */
+    size?: string;
+    /** Front-page size: the controls sit inside the tray, not below it. */
+    compact?: boolean;
   },
   ref: React.ForwardedRef<DrawingCanvasHandle>,
 ) {
+  // Latest callbacks, so the ghost's timer never calls a stale one.
+  const onGhostEndRef = React.useRef(onGhostEnd);
+  onGhostEndRef.current = onGhostEnd;
   const displayRef = React.useRef<HTMLCanvasElement>(null);
   const modelRef = React.useRef<HTMLCanvasElement | null>(null);
   const strokesRef = React.useRef<Stroke[]>([]);
@@ -160,6 +178,7 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
           onDraw(modelRef.current!, false);
           ghostRef.current = "held";
           setGhostState("held");
+          onGhostEndRef.current?.();
           return;
         }
         let si = 0;
@@ -172,6 +191,7 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
             onDraw(modelRef.current!, false);
             ghostRef.current = "held";
             setGhostState("held");
+            onGhostEndRef.current?.();
             return;
           }
           const stroke = strokes[si];
@@ -179,14 +199,16 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
           redraw();
           onDraw(modelRef.current!, true);
           pi += 1;
-          let delay = 26;
+          // Samples are evenly spaced (specimens.ts), so a fixed tick
+          // is a steady pen speed.
+          let delay = 16;
           if (pi >= stroke.length) {
             strokesRef.current.push([...stroke]);
             currentRef.current = null;
             onDraw(modelRef.current!, false);
             si += 1;
             pi = 0;
-            delay = 340; // pen-up pause between strokes
+            delay = 220; // pen-up pause between strokes
           }
           ghostTimerRef.current = window.setTimeout(step, delay);
         };
@@ -202,6 +224,7 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
     e.preventDefault();
     // Taking the pen back from the ghost clears its specimen first.
     if (ghostRef.current !== "off") stopGhost(true);
+    onUserInk?.();
     displayRef.current!.setPointerCapture(e.pointerId);
     currentRef.current = [toLocal(e)];
     setHasInk(true);
@@ -249,7 +272,10 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
   };
 
   // Keyboard: C or Escape clears, Ctrl+Z undoes, same as the desktop app.
+  // Not on the front page: there the tray is one exhibit among several,
+  // and a stray "c" or an Escape meant for something else shouldn't wipe it.
   React.useEffect(() => {
+    if (compact) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "c" || e.key === "C" || e.key === "Escape") clear();
       else if ((e.key === "z" || e.key === "Z") && e.ctrlKey) undo();
@@ -258,6 +284,9 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // True once the tray holds the visitor's own ink, not a sample.
+  const userDrawn = hasInk && ghostState === "off";
 
   return (
     <div
@@ -269,29 +298,48 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
       }}
     >
       <div
+        className={`tray${userDrawn ? "" : " is-inviting"}`}
         style={{
           position: "relative",
           background: "var(--surface-raised)",
-          border: "var(--border-hair)",
           borderRadius: "var(--radius-sm)",
           padding: "var(--space-3)",
         }}
       >
-        <CornerMarks opacity={0.4} />
+        <CornerMarks
+          opacity={userDrawn ? 0.4 : 0.8}
+          color={userDrawn ? "var(--line-strong)" : "var(--annotation)"}
+        />
         <canvas
           ref={displayRef}
           onPointerDown={handleDown}
           onPointerMove={handleMove}
           onPointerUp={handleUp}
           onPointerCancel={handleUp}
+          aria-label="Drawing area. Draw an airplane, apple, clock, pants or a tree."
           style={{
             display: "block",
-            width: "min(300px, 72vw)",
+            width: size,
             aspectRatio: "1",
             touchAction: "none",
-            cursor: "crosshair",
           }}
         />
+
+        {/* The invitation: a red tab on the tray's top edge, up until
+            the visitor has drawn something of their own. */}
+        {!userDrawn && (
+          <span className="tray-tab" aria-hidden="true">
+            <span className="tray-pencil">✎</span> Draw here
+          </span>
+        )}
+
+        {/* Front-page size: clear sits inside the tray once there is
+            ink of the visitor's to clear. */}
+        {compact && userDrawn && (
+          <button type="button" className="tray-clear" onClick={clear}>
+            Clear ×
+          </button>
+        )}
         {!hasInk && (
           <span
             aria-hidden="true"
@@ -327,21 +375,25 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
               fontSize: "var(--text-sm)",
             }}
           >
-            {ghostState === "playing"
-              ? "the ghost is drawing…"
-              : "sample drawing, draw to take over"}
+            {sampleName
+              ? `sample: ${sampleName}. Draw over it to try your own.`
+              : ghostState === "playing"
+                ? "a sample is being drawn…"
+                : "sample drawing, draw to take over"}
           </span>
         )}
       </div>
 
-      <div style={{ display: "flex", gap: "var(--space-2)" }}>
-        <Button variant="secondary" size="sm" onClick={clear}>
-          Clear
-        </Button>
-        <Button variant="ghost" size="sm" onClick={undo}>
-          Undo ⌃Z
-        </Button>
-      </div>
+      {!compact && (
+        <div style={{ display: "flex", gap: "var(--space-2)" }}>
+          <Button variant="secondary" size="sm" onClick={clear}>
+            Clear
+          </Button>
+          <Button variant="ghost" size="sm" onClick={undo}>
+            Undo ⌃Z
+          </Button>
+        </div>
+      )}
     </div>
   );
 });

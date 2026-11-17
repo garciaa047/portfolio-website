@@ -10,6 +10,7 @@ import { PredictionPanel } from "../doodle/PredictionPanel";
 import { SPECIMENS } from "../doodle/specimens";
 
 const PREDICT_INTERVAL = 70; // ms, the cadence the dossier's lab uses
+const HOLD_MS = 2600; // how long a finished sample stays before the next
 
 /**
  * useLiveDoodle: the classifier at front-page size. The same trained
@@ -17,10 +18,15 @@ const PREDICT_INTERVAL = 70; // ms, the cadence the dossier's lab uses
  * network view, no recorder. Returns the two pieces separately so the
  * exhibit can set the tray as its figure and the verdict in its text.
  *
- * Once the weights load, the ghost draws a clock so the exhibit performs
- * before anyone touches it.
+ * Once the weights load, the ghost draws each of the five classes in
+ * turn, so the exhibit shows the network changing its answer before
+ * anyone touches it.
  */
-export function useLiveDoodle(theme: "light" | "dark"): {
+export function useLiveDoodle(
+  theme: "light" | "dark",
+  /** CSS width of the drawing surface. */
+  size: string,
+): {
   tray: React.ReactNode;
   verdict: React.ReactNode;
   failed: boolean;
@@ -46,14 +52,42 @@ export function useLiveDoodle(theme: "light" | "dark"): {
     };
   }, []);
 
-  // Wait out the page's entrance before the ghost starts drawing.
+  // The sample reel: the ghost draws each class in turn, holds it long
+  // enough for the verdict to be read, then moves on. It stops for good
+  // the moment the visitor draws.
+  const [sample, setSample] = React.useState<string | null>(null);
+  const reelRef = React.useRef({ index: 0, timer: 0 });
+
+  const playNext = React.useCallback(() => {
+    if (touchedRef.current || !model) return;
+    const names = model.classNames.filter((c) => SPECIMENS[c]);
+    if (names.length === 0) return;
+    const name = names[reelRef.current.index % names.length];
+    reelRef.current.index += 1;
+    setSample(name);
+    trayRef.current?.playGhost(SPECIMENS[name]);
+  }, [model]);
+
+  // Wait out the page's entrance before the first sample.
   React.useEffect(() => {
     if (!model) return;
-    const t = window.setTimeout(() => {
-      if (!touchedRef.current) trayRef.current?.playGhost(SPECIMENS.clock);
-    }, 1600);
-    return () => window.clearTimeout(t);
-  }, [model]);
+    const reel = reelRef.current;
+    reel.timer = window.setTimeout(playNext, 1600);
+    return () => window.clearTimeout(reel.timer);
+  }, [model, playNext]);
+
+  const handleGhostEnd = React.useCallback(() => {
+    // Reduced motion: one finished sample, held. No slideshow.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    window.clearTimeout(reelRef.current.timer);
+    reelRef.current.timer = window.setTimeout(playNext, HOLD_MS);
+  }, [playNext]);
+
+  const handleUserInk = React.useCallback(() => {
+    touchedRef.current = true;
+    window.clearTimeout(reelRef.current.timer);
+    setSample(null);
+  }, []);
 
   const run = React.useCallback(
     (canvas: HTMLCanvasElement) => {
@@ -67,7 +101,6 @@ export function useLiveDoodle(theme: "light" | "dark"): {
 
   const handleDraw = React.useCallback(
     (canvas: HTMLCanvasElement, drawing: boolean) => {
-      touchedRef.current = true;
       const now = performance.now();
       const elapsed = now - lastRunRef.current;
       if (!drawing || elapsed >= PREDICT_INTERVAL) {
@@ -92,11 +125,16 @@ export function useLiveDoodle(theme: "light" | "dark"): {
       theme={theme}
       onDraw={handleDraw}
       onClear={handleClear}
+      onGhostEnd={handleGhostEnd}
+      onUserInk={handleUserInk}
+      sampleName={sample ?? undefined}
+      size={size}
+      compact
     />
   );
 
   const verdict = model ? (
-    <PredictionPanel classNames={model.classNames} probs={probs} />
+    <PredictionPanel classNames={model.classNames} probs={probs} compact />
   ) : (
     <p
       style={{
