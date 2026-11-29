@@ -1,5 +1,4 @@
 import React from "react";
-import { Globe } from "../components/Globe";
 import { Tag } from "../components/Tag";
 import { CornerMarks } from "../components/Decor";
 import { Annotation, Asterism } from "../components/Apparatus";
@@ -18,11 +17,9 @@ import { projects } from "../data";
 export function ProjectPage({
   slug,
   theme,
-  onToggleTheme,
 }: {
   slug: string;
   theme: "light" | "dark";
-  onToggleTheme: () => void;
 }) {
   const project = projects.find((p) => p.slug === slug);
 
@@ -34,12 +31,11 @@ export function ProjectPage({
 
   return (
     <div style={{ position: "relative", zIndex: 1 }}>
-      <DossierHeader theme={theme} onToggleTheme={onToggleTheme} />
       <main
         style={{
           maxWidth: "var(--container)",
           margin: "0 auto",
-          padding: "var(--space-8) var(--gutter) var(--space-10)",
+          padding: "calc(var(--nav-h) + var(--space-8)) var(--gutter) var(--space-10)",
         }}
       >
         {!project ? (
@@ -316,86 +312,8 @@ function NotFound({ slug }: { slug: string }) {
         No dossier filed under “{slug}.”
       </p>
       <p style={{ marginTop: "var(--space-4)" }}>
-        <LinkArrow href="#projects">Back to the catalog</LinkArrow>
+        <LinkArrow href="#/projects">Back to the catalog</LinkArrow>
       </p>
     </div>
-  );
-}
-
-function DossierHeader({
-  theme,
-  onToggleTheme,
-}: {
-  theme: "light" | "dark";
-  onToggleTheme: () => void;
-}) {
-  return (
-    <header
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-        borderBottom: "var(--border-hair)",
-        background: "color-mix(in srgb, var(--surface-page) 85%, transparent)",
-        backdropFilter: "blur(8px)",
-        WebkitBackdropFilter: "blur(8px)",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "var(--container)",
-          margin: "0 auto",
-          padding: "var(--space-3) var(--gutter)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <a
-          href="#projects"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "var(--space-3)",
-          }}
-        >
-          <Globe size={28} graticule={false} whirl={false} detail="outline" />
-          <span
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "var(--label-sm)",
-              letterSpacing: "var(--tracking-label)",
-              textTransform: "uppercase",
-              color: "var(--text-muted)",
-            }}
-          >
-            ← Back to the catalog
-          </span>
-        </a>
-
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 34,
-            height: 34,
-            borderRadius: "var(--radius-sm)",
-            border: "var(--border-hair)",
-            background: "transparent",
-            color: "var(--text-soft)",
-            cursor: "pointer",
-            fontFamily: "var(--font-mono)",
-            fontSize: "var(--text-base)",
-            lineHeight: 1,
-          }}
-        >
-          {theme === "light" ? "☾" : "☀"}
-        </button>
-      </div>
-    </header>
   );
 }

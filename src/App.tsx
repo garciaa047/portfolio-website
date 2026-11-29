@@ -4,6 +4,8 @@ import { NavBar } from "./components/NavBar";
 import { Home } from "./sections/Home";
 import { RecordPage } from "./sections/RecordPage";
 import { ProjectPage } from "./sections/ProjectPage";
+import { ProjectsPage } from "./sections/ProjectsPage";
+import { ExperiencePage } from "./sections/ExperiencePage";
 import { useTheme } from "./useTheme";
 import { nav, profile } from "./data";
 import "./app.css";
@@ -34,6 +36,8 @@ type Route =
   | { name: "home" }
   | { name: "marks" }
   | { name: "record" }
+  | { name: "experience" }
+  | { name: "projects" }
   | { name: "project"; slug: string };
 
 function getRoute(): Route {
@@ -41,13 +45,15 @@ function getRoute(): Route {
   if (hash.startsWith("/marks"))
     return MarksPage ? { name: "marks" } : { name: "home" };
   if (hash.startsWith("/record")) return { name: "record" };
+  if (hash.startsWith("/experience")) return { name: "experience" };
   const project = hash.match(/^\/projects\/([\w-]+)/);
   if (project) return { name: "project", slug: project[1] };
+  if (/^\/projects\/?$/.test(hash)) return { name: "projects" };
   return { name: "home" };
 }
 
 /** Which page a route shows. Two routes with the same key are the same
-    page, e.g. the front page at #projects and at #experience. */
+    page, e.g. the front page at #top and at #experience. */
 function pageKey(route: Route): string {
   return route.name === "project" ? `project/${route.slug}` : route.name;
 }
@@ -124,28 +130,25 @@ export function App() {
     );
   }
 
-  if (route.name === "record") {
-    return <RecordPage theme={theme} onToggleTheme={toggleTheme} />;
-  }
+  let page: React.ReactNode;
+  if (route.name === "record") page = <RecordPage />;
+  else if (route.name === "experience") page = <ExperiencePage />;
+  else if (route.name === "projects") page = <ProjectsPage />;
+  else if (route.name === "project")
+    page = <ProjectPage slug={route.slug} theme={theme} />;
+  else page = <Home theme={theme} />;
 
-  if (route.name === "project") {
-    return (
-      <ProjectPage
-        slug={route.slug}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
-    );
-  }
-
-  // The front page is a wider sheet than the reading pages; widening the
-  // container here keeps the nav bar's edges in line with it.
+  // Every page shares the one nav bar. The front page is a wider sheet
+  // than the reading pages; widening the container there keeps the nav
+  // bar's edges in line with it.
   return (
     <div
       style={{
         position: "relative",
         zIndex: 1,
-        ["--container" as string]: "1360px",
+        ...(route.name === "home"
+          ? { ["--container" as string]: "1360px" }
+          : {}),
       }}
     >
       <NavBar
@@ -154,7 +157,7 @@ export function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
       />
-      <Home theme={theme} />
+      {page}
     </div>
   );
 }

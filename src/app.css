@@ -357,6 +357,13 @@
   pointer-events: none;
 }
 
+/* The shared nav bar (NavBar.tsx). Every page clears --nav-h at its top. */
+:root {
+  --nav-h: 4.5rem;
+  --nav-link-size: 0.875rem;
+  --nav-brand-size: 0.9375rem;
+}
+
 /* Active nav link. */
 .nav-link {
   position: relative;
@@ -365,7 +372,7 @@
   position: absolute;
   left: 0;
   right: 100%;
-  bottom: -4px;
+  bottom: 2px;
   height: 1.5px;
   background: var(--annotation);
   transition: right var(--dur-base) var(--ease-out);
@@ -432,7 +439,7 @@
   /* Side of the square drawing tray. The two exhibits stack, and the
      footage is three-quarters the tray's height, so the pair is about
      1.75 trays tall plus fixed framing; this solves for the tray. */
-  --tray: clamp(170px, calc((100dvh - 330px) / 1.75), 300px);
+  --tray: clamp(170px, calc((100dvh - 342px) / 1.75), 300px);
   /* Vertical rhythm that tightens on a short window. */
   --home-gap: clamp(0.6rem, 2vh, 1.25rem);
 }
@@ -444,7 +451,8 @@
   max-width: var(--container);
   margin: 0 auto;
   /* Top padding clears the fixed nav bar. */
-  padding: 4.75rem var(--gutter) var(--space-4);
+  --home-top: calc(var(--nav-h) + 1rem);
+  padding: var(--home-top) var(--gutter) var(--space-4);
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   grid-template-rows: auto auto;
@@ -749,6 +757,40 @@
   }
 }
 
+/* While one role is open, the rest fold to a single line: the role and
+   its org, no dates. The space they give back holds the open note, so
+   the list stays about the height it was closed. */
+.job-org-short {
+  display: none;
+}
+.exp-list.has-open .job:not(.is-open) .job-button {
+  padding-block: clamp(0.2rem, 0.5vh, 0.35rem);
+}
+.exp-list.has-open .job:not(.is-open) .job-head {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.exp-list.has-open .job:not(.is-open) .job-meta {
+  display: none;
+}
+.exp-list.has-open .job:not(.is-open) .job-role {
+  font-size: var(--text-base);
+  white-space: nowrap;
+}
+.exp-list.has-open .job:not(.is-open) .job-org-short {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
 /* The footer, cut to one line. */
 .colophon {
   position: relative;
@@ -792,10 +834,10 @@
   (min-width: 1181px) and (max-width: 1340px) and (max-height: 889px) {
   .home {
     display: block;
-    --tray: clamp(150px, calc((100dvh - 290px) / 1.75), 300px);
+    --tray: clamp(150px, calc((100dvh - 302px) / 1.75), 300px);
   }
   .home-grid {
-    grid-template-rows: minmax(calc(100dvh - 4.75rem), auto) auto;
+    grid-template-rows: minmax(calc(100dvh - var(--home-top)), auto) auto;
     row-gap: 0;
     padding-bottom: var(--space-8);
     align-items: center;
@@ -833,6 +875,24 @@
     display: block;
     padding: var(--space-2) 0 0;
     animation: none;
+  }
+  /* Every note is already out here, so nothing folds. */
+  .exp-list.has-open .job:not(.is-open) .job-button {
+    padding: 0;
+  }
+  .exp-list.has-open .job:not(.is-open) .job-head {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .exp-list.has-open .job:not(.is-open) .job-meta {
+    display: inline-flex;
+  }
+  .exp-list.has-open .job:not(.is-open) .job-role {
+    font-size: var(--text-lg);
+    white-space: normal;
+  }
+  .exp-list.has-open .job:not(.is-open) .job-org-short {
+    display: none;
   }
 }
 

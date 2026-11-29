@@ -14,11 +14,13 @@ export interface NavBarProps {
 }
 
 /**
- * NavBar: fixed top bar. The globe mark and mono wordmark on the left,
- * tracked mono nav links and a theme toggle on the right. A red
- * reading-progress rule fills along its bottom edge as you move through
- * the page, and the section currently under the reading line gets a red
- * tick beneath its nav link.
+ * NavBar: the fixed top bar every page shares. The globe mark and mono
+ * wordmark on the left lead back to the front page; tracked mono nav
+ * links and a theme toggle sit on the right. A red reading-progress rule
+ * fills along its bottom edge as you move down a page that scrolls, and
+ * the page you are on gets a red tick beneath its nav link.
+ *
+ * Its height is --nav-h (app.css), which every page clears at its top.
  */
 export function NavBar({
   brand = "Anthony Rizzo",
@@ -28,35 +30,15 @@ export function NavBar({
 }: NavBarProps) {
   const [scrolled, setScrolled] = React.useState(false);
   const [progress, setProgress] = React.useState(0);
-  const [active, setActive] = React.useState<string | null>(null);
-
-  // Section ids watched for the reading rule. In-page anchors only.
-  const sectionIds = React.useMemo(
-    () =>
-      items
-        .map((i) => i.href)
-        .filter((h) => h.startsWith("#") && !h.startsWith("#/"))
-        .map((h) => h.slice(1)),
-    [items],
-  );
 
   React.useEffect(() => {
     let raf = 0;
     const measure = () => {
       raf = 0;
       setScrolled(window.scrollY > 8);
-
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
       setProgress(max > 0 ? Math.min(window.scrollY / max, 1) : 0);
-
-      const line = window.scrollY + window.innerHeight * 0.38;
-      let current: string | null = null;
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el && el.offsetTop <= line) current = id;
-      }
-      setActive(current);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(measure);
@@ -64,12 +46,21 @@ export function NavBar({
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener("hashchange", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("hashchange", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [sectionIds]);
+  }, []);
+
+  // The page we're on: a route link is active on its own page and the
+  // pages under it, so a dossier (#/projects/<slug>) lights up Projects.
+  // Read on render; App re-renders this bar on every route change.
+  const hash = window.location.hash;
+  const isActive = (href: string) =>
+    href.startsWith("#/") && (hash === href || hash.startsWith(`${href}/`));
 
   return (
     <nav
@@ -100,8 +91,9 @@ export function NavBar({
       <div
         style={{
           maxWidth: "var(--container)",
+          height: "var(--nav-h)",
           margin: "0 auto",
-          padding: "var(--space-3) var(--gutter)",
+          padding: "0 var(--gutter)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -115,11 +107,11 @@ export function NavBar({
             gap: "var(--space-3)",
           }}
         >
-          <Globe size={28} graticule={false} whirl={false} detail="outline" />
+          <Globe size={36} graticule={false} whirl={false} detail="outline" />
           <span
             style={{
               fontFamily: "var(--font-mono)",
-              fontSize: "var(--label-base)",
+              fontSize: "var(--nav-brand-size)",
               letterSpacing: "var(--tracking-label)",
               textTransform: "uppercase",
               color: "var(--text-strong)",
@@ -133,7 +125,7 @@ export function NavBar({
           style={{
             display: "flex",
             alignItems: "center",
-            gap: "var(--space-5)",
+            gap: "var(--space-6)",
           }}
         >
           <ul
@@ -141,7 +133,7 @@ export function NavBar({
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "var(--space-5)",
+              gap: "var(--space-6)",
               listStyle: "none",
               margin: 0,
               padding: 0,
@@ -149,10 +141,7 @@ export function NavBar({
           >
             {items.map((item) => (
               <li key={item.href}>
-                <NavLink
-                  {...item}
-                  active={item.href === `#${active}`}
-                />
+                <NavLink {...item} active={isActive(item.href)} />
               </li>
             ))}
           </ul>
@@ -172,12 +161,16 @@ function NavLink({
   return (
     <a
       href={href}
+      aria-current={active ? "page" : undefined}
       className={`nav-link${active ? " is-active" : ""}`}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
+        display: "inline-block",
+        // A taller hit area than the text, without moving the text.
+        padding: "var(--space-2) 0",
         fontFamily: "var(--font-mono)",
-        fontSize: "var(--label-sm)",
+        fontSize: "var(--nav-link-size)",
         letterSpacing: "var(--tracking-label)",
         textTransform: "uppercase",
         color: hover ? "var(--text-strong)" : "var(--text-muted)",
@@ -209,15 +202,15 @@ function ThemeToggle({
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        width: 34,
-        height: 34,
+        width: 42,
+        height: 42,
         borderRadius: "var(--radius-sm)",
         border: "var(--border-hair)",
         background: hover ? "var(--field-shade)" : "transparent",
         color: "var(--text-soft)",
         cursor: "pointer",
         fontFamily: "var(--font-mono)",
-        fontSize: "var(--text-base)",
+        fontSize: "var(--text-lg)",
         lineHeight: 1,
         transition: "var(--t-colors)",
       }}

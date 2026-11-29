@@ -362,11 +362,16 @@ function ExperienceList() {
         <span className="exp-hint">select a role for the details</span>
       </div>
 
-      <div className="exp-list">
+      {/* With a role open, the others fold to one line each, which pays
+          for the open description so the sheet keeps its height. */}
+      <div className={`exp-list${open !== null ? " has-open" : ""}`}>
         {experience.map((item, i) => {
           const isOpen = open === i;
           return (
-            <div key={`${item.org}-${item.period}`} className="job">
+            <div
+              key={`${item.org}-${item.period}`}
+              className={`job${isOpen ? " is-open" : ""}`}
+            >
               <button
                 type="button"
                 className={`job-button${isOpen ? " is-open" : ""}`}
@@ -388,6 +393,10 @@ function ExperienceList() {
                     )}
                   </span>
                   <span className="job-role">{item.role}</span>
+                  {/* The folded row's only trace of the org. */}
+                  <span className="job-org-short" aria-hidden="true">
+                    {item.org}
+                  </span>
                 </span>
                 <span className="job-more">
                   {isOpen ? "Close" : "Details"}

@@ -1,6 +1,5 @@
 import React from "react";
 import { SectionHeader } from "../components/SectionHeader";
-import { SubPageHeader } from "../components/SubPageHeader";
 import { Tag } from "../components/Tag";
 import { CornerMarks } from "../components/Decor";
 import { Reveal, fxDelay } from "../components/Reveal";
@@ -13,13 +12,7 @@ const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"];
  * roman-numbered list of highlights, and the toolkit shelved by call
  * number. Reached from the nav, not from the reading flow.
  */
-export function RecordPage({
-  theme,
-  onToggleTheme,
-}: {
-  theme: "light" | "dark";
-  onToggleTheme: () => void;
-}) {
+export function RecordPage() {
   React.useEffect(() => {
     // Instant, so the page turn opens at the top (see ProjectPage).
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -27,18 +20,11 @@ export function RecordPage({
 
   return (
     <div style={{ position: "relative", zIndex: 1 }}>
-      <SubPageHeader
-        backHref="#top"
-        backLabel="Back to portfolio"
-        theme={theme}
-        onToggleTheme={onToggleTheme}
-      />
-
       <main
         style={{
           maxWidth: "var(--container)",
           margin: "0 auto",
-          padding: "var(--space-9) var(--gutter) var(--space-10)",
+          padding: "calc(var(--nav-h) + var(--space-9)) var(--gutter) var(--space-10)",
         }}
       >
         <SectionHeader

@@ -19,8 +19,8 @@ export const profile = {
 };
 
 export const nav = [
-  { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
+  { label: "Projects", href: "#/projects" },
+  { label: "Experience", href: "#/experience" },
   { label: "Record", href: "#/record" },
   /* Local-only page, kept out of the repo (see App.tsx). This entry is
      filtered out of the nav wherever the page is absent. */
