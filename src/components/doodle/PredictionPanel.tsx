@@ -6,6 +6,10 @@ const MIN_CONFIDENCE = 0.3; // below this the drawing is treated as unfinished
  * PredictionPanel: ranked class probabilities as inked
  * bars; the winner gets the red pen once the network is at least 30%
  * sure (the same threshold the desktop app used).
+ *
+ * The rows are always there, at 0% before anything is drawn, and every
+ * column has a fixed width, so the panel never changes size as the
+ * verdict changes.
  */
 export function PredictionPanel({
   classNames,
@@ -17,16 +21,16 @@ export function PredictionPanel({
   /** Narrow form: label and figure on one line, the bar beneath. */
   compact?: boolean;
 }) {
-  if (!probs) {
-    return (
-      <Idle>draw something in the tray.</Idle>
-    );
-  }
-
   const ranked = classNames
-    .map((name, i) => ({ name, p: probs[i] }))
+    .map((name, i) => ({ name, p: probs ? probs[i] : 0 }))
     .sort((a, b) => b.p - a.p);
-  const confident = ranked[0].p >= MIN_CONFIDENCE;
+  const confident = probs !== null && ranked[0].p >= MIN_CONFIDENCE;
+
+  // Wide enough for the longest name with the star in front of it,
+  // tracking included. The star's slot is reserved on every row so a
+  // label never shifts when it becomes the winner.
+  const labelChars = Math.max(...classNames.map((n) => n.length)) + 2;
+  const labelWidth = `calc(${labelChars}ch + ${labelChars} * var(--tracking-label))`;
 
   return (
     <div
@@ -45,21 +49,23 @@ export function PredictionPanel({
             key={name}
             style={{
               display: "grid",
-              gridTemplateColumns: compact ? "1fr auto" : "9ch 1fr 5ch",
+              gridTemplateColumns: compact ? "1fr auto" : `${labelWidth} 1fr 6ch`,
               alignItems: "center",
               gap: compact ? "3px var(--space-2)" : "var(--space-3)",
+              // The column widths above are in this font's ch.
+              fontFamily: "var(--font-mono)",
+              fontSize: "var(--label-sm)",
             }}
           >
             <span
               style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "var(--label-sm)",
                 letterSpacing: "var(--tracking-label)",
                 textTransform: "uppercase",
+                whiteSpace: "nowrap",
                 color: isTop ? "var(--annotation)" : "var(--text-soft)",
               }}
             >
-              {isTop ? "✳ " : ""}
+              <span style={{ visibility: isTop ? "visible" : "hidden" }}>✳ </span>
               {name}
             </span>
             <span
@@ -86,8 +92,7 @@ export function PredictionPanel({
             </span>
             <span
               style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "var(--label-sm)",
+                whiteSpace: "nowrap",
                 color: isTop ? "var(--annotation)" : "var(--text-muted)",
                 textAlign: "right",
               }}
@@ -97,22 +102,26 @@ export function PredictionPanel({
           </div>
         );
       })}
-      {!confident && (
-        <Idle>nothing above 30% confidence yet.</Idle>
-      )}
+      {/* The note's line is always reserved, so its coming and going
+          doesn't change the panel's height. */}
+      <Idle hidden={confident}>
+        {probs ? "nothing above 30% confidence yet." : "draw something in the tray."}
+      </Idle>
     </div>
   );
 }
 
-function Idle({ children }: { children: React.ReactNode }) {
+function Idle({ children, hidden = false }: { children: React.ReactNode; hidden?: boolean }) {
   return (
     <p
+      aria-hidden={hidden || undefined}
       style={{
         fontFamily: "var(--font-serif)",
         fontStyle: "italic",
         color: "var(--text-muted)",
         fontSize: "var(--text-base)",
         margin: 0,
+        visibility: hidden ? "hidden" : "visible",
       }}
     >
       {children}

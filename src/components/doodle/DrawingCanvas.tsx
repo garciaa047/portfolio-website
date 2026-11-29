@@ -232,15 +232,17 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
     onDraw(modelRef.current!, true);
   };
 
+  // While the ghost draws, currentRef holds its stroke, not the
+  // visitor's: a hover must not add points to it.
   const handleMove = (e: React.PointerEvent) => {
-    if (!currentRef.current) return;
+    if (!currentRef.current || ghostRef.current !== "off") return;
     currentRef.current.push(toLocal(e));
     redraw();
     onDraw(modelRef.current!, true);
   };
 
   const handleUp = () => {
-    if (!currentRef.current) return;
+    if (!currentRef.current || ghostRef.current !== "off") return;
     strokesRef.current.push(currentRef.current);
     currentRef.current = null;
     redraw();
