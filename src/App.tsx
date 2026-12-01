@@ -36,7 +36,7 @@ type Route =
   | { name: "home" }
   | { name: "marks" }
   | { name: "record" }
-  | { name: "experience" }
+  | { name: "experience"; focus?: string }
   | { name: "projects" }
   | { name: "project"; slug: string };
 
@@ -45,7 +45,9 @@ function getRoute(): Route {
   if (hash.startsWith("/marks"))
     return MarksPage ? { name: "marks" } : { name: "home" };
   if (hash.startsWith("/record")) return { name: "record" };
-  if (hash.startsWith("/experience")) return { name: "experience" };
+  // #/experience, or #/experience/<role id> to open the page at a role.
+  const exp = hash.match(/^\/experience(?:\/([\w-]+))?/);
+  if (exp) return { name: "experience", focus: exp[1] };
   const project = hash.match(/^\/projects\/([\w-]+)/);
   if (project) return { name: "project", slug: project[1] };
   if (/^\/projects\/?$/.test(hash)) return { name: "projects" };
@@ -132,7 +134,8 @@ export function App() {
 
   let page: React.ReactNode;
   if (route.name === "record") page = <RecordPage />;
-  else if (route.name === "experience") page = <ExperiencePage />;
+  else if (route.name === "experience")
+    page = <ExperiencePage focus={route.focus} />;
   else if (route.name === "projects") page = <ProjectsPage />;
   else if (route.name === "project")
     page = <ProjectPage slug={route.slug} theme={theme} />;

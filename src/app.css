@@ -468,6 +468,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--home-gap);
+  /* Lets the name size itself to this column's width (cqi). */
+  container-type: inline-size;
 }
 .home-tagline {
   font-size: var(--text-base);
@@ -757,6 +759,54 @@
   }
 }
 
+/* A role's description (ExperienceDetail.tsx), set like the résumé:
+   an italic line, then bullets that lead in bold. */
+.exp-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.exp-intro {
+  margin: 0;
+  font-style: italic;
+}
+.exp-bullets {
+  margin: 0;
+  padding-left: 1.1em;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.exp-bullets li::marker {
+  color: var(--text-muted);
+}
+/* The front page's last bullet: two lines, then an ellipsis. */
+.exp-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.exp-more {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--annotation);
+  border-bottom: 1px solid var(--annotation-soft);
+  margin-top: var(--space-1);
+}
+.exp-more:hover {
+  color: var(--text-strong);
+}
+.exp-bullets strong {
+  font-weight: var(--weight-semibold, 600);
+  color: var(--text-strong);
+}
+
 /* While one role is open, the rest fold to a single line: the role and
    its org, no dates. The space they give back holds the open note, so
    the list stays about the height it was closed. */
@@ -943,6 +993,364 @@
   .colophon {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Experience page (ExperiencePage.tsx): a chart of employment after
+   Priestley, every role a dimension line drawn to scale on a ruler of
+   months, lanes rising with time. Then the register, each role in full. */
+
+.emp-chart {
+  position: relative;
+  background: var(--surface-raised);
+  border: var(--border-hair);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  margin-bottom: var(--space-8);
+}
+/* A phone gets the chart at a readable size, scrolled sideways. */
+.emp-scroll {
+  overflow-x: auto;
+}
+.emp-plot {
+  position: relative;
+  min-width: 720px;
+  /* Room for the year ruler above and today's label below. */
+  padding: 40px 0 30px;
+}
+
+/* Year columns, hairline at each January. */
+.emp-year {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--line-soft);
+}
+.emp-year.is-shaded {
+  background: var(--field-shade);
+}
+.emp-year-label {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-muted);
+}
+/* The ruler: a tick for every month. */
+.emp-ruler {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-top: 1px solid var(--line-hair);
+  background: linear-gradient(to right, var(--line-hair) 0 1px, transparent 1px)
+    top left / calc(100% / var(--months)) 6px repeat-x;
+}
+
+/* Today, ruled in red down the chart. */
+.emp-now {
+  position: absolute;
+  top: 26px;
+  bottom: 22px;
+  width: 0;
+  border-left: 1px solid var(--annotation);
+  z-index: 2;
+  pointer-events: none;
+}
+.emp-now::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -5px;
+  border: 4.5px solid transparent;
+  border-top: 6px solid var(--annotation);
+}
+.emp-now-label {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  transform: translateX(-50%);
+  padding-top: 4px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--annotation);
+}
+
+/* One lane per role. Its colour is the line's: ink for a post served,
+   red for the current one, graphite for one not yet started. */
+.emp-lanes {
+  position: relative;
+  z-index: 1;
+}
+.emp-lane {
+  position: relative;
+  display: block;
+  height: 78px;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur-fast) var(--ease-precise);
+}
+.emp-lane.is-past {
+  color: var(--text-strong);
+}
+.emp-lane.is-present {
+  color: var(--annotation);
+}
+.emp-lane.is-future {
+  color: var(--text-muted);
+}
+.emp-lane.is-hot {
+  background: var(--annotation-faint);
+}
+.emp-lane:focus-visible {
+  outline: 1px solid var(--annotation);
+  outline-offset: 2px;
+}
+
+/* The dimension line: end serifs and a rule between them, the length
+   written beneath. */
+.emp-bar {
+  position: absolute;
+  bottom: 22px;
+  height: 12px;
+}
+.emp-bar::before,
+.emp-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: currentColor;
+}
+.emp-bar::before {
+  left: 0;
+}
+.emp-bar::after {
+  right: 0;
+}
+.emp-lane.is-future .emp-bar::after {
+  opacity: 0.6;
+}
+.emp-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+}
+.emp-ink {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  height: 2px;
+  background: currentColor;
+}
+.emp-pencil {
+  position: absolute;
+  top: -1px;
+  height: 0;
+  border-top: 2px dashed currentColor;
+  opacity: 0.75;
+}
+.emp-length {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-muted);
+}
+/* The caption rides above the line, from its start; late in the scale
+   it hangs left from the line's end instead. */
+.emp-label {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.emp-label.is-flipped {
+  left: auto;
+  right: 0;
+}
+.emp-role {
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--text-strong);
+  transition: color var(--dur-fast) var(--ease-precise);
+}
+.emp-lane.is-future .emp-role {
+  color: var(--text-soft);
+}
+.emp-lane.is-hot .emp-role {
+  color: var(--annotation);
+}
+.emp-org {
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+/* A role's numeral, ringed like a figure callout. Numbered in order of
+   starting, so the chart and the register share them. */
+.emp-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 1.9em;
+  height: 1.9em;
+  padding: 0 0.3em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  font-style: italic;
+  line-height: 1;
+  align-self: center;
+}
+
+.emp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-hair);
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.emp-key {
+  display: inline-block;
+  width: 26px;
+  vertical-align: middle;
+  margin-right: var(--space-1);
+  border-top: 2px solid var(--text-strong);
+}
+.emp-key.is-present {
+  border-top-color: var(--annotation);
+}
+.emp-key.is-future {
+  border-top: 2px dashed var(--text-muted);
+}
+.emp-legend-note {
+  margin-left: auto;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The register. */
+.emp-register > ol {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+}
+.emp-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+  border-top: var(--border-hair);
+  scroll-margin-top: calc(var(--nav-h) + var(--space-5));
+  transition: background-color var(--dur-fast) var(--ease-precise);
+}
+.emp-entry::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--space-6);
+  bottom: var(--space-6);
+  width: 2px;
+  background: var(--annotation);
+  transform: scaleY(0);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.emp-entry.is-hot {
+  background: var(--field-shade);
+}
+.emp-entry.is-hot::before {
+  transform: scaleY(1);
+}
+.emp-entry-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.emp-entry.is-past .emp-num {
+  color: var(--text-strong);
+}
+.emp-entry.is-present .emp-num,
+.emp-entry.is-present .emp-entry-tense {
+  color: var(--annotation);
+}
+.emp-entry.is-future .emp-num {
+  border-style: dashed;
+}
+.emp-entry-tense {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.emp-entry-body h3 {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-medium);
+  color: var(--text-strong);
+  margin: var(--space-1) 0 var(--space-3);
+}
+.emp-entry-body .exp-detail {
+  color: var(--text-body);
+  line-height: var(--leading-normal);
+  max-width: var(--measure);
+}
+.emp-entry-body .exp-bullets {
+  gap: var(--space-2);
+}
+
+@media (max-width: 700px) {
+  .emp-chart {
+    padding: var(--space-4);
+  }
+  .emp-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-inline: var(--space-2);
+  }
+  .emp-entry-meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+  .emp-legend-note {
+    margin-left: 0;
   }
 }
 

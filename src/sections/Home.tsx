@@ -2,12 +2,19 @@ import React from "react";
 import { Button } from "../components/Button";
 import { CornerMarks } from "../components/Decor";
 import { EmailLink } from "../components/EmailLink";
+import { ExperienceDetail } from "../components/ExperienceDetail";
 import { LinkArrow } from "../components/LinkArrow";
 import { penned } from "../components/Pen";
 import { TypeLabel, TypesetTitle } from "../components/Typeset";
 import { PandaReel } from "../components/exhibits/PandaReel";
 import { useLiveDoodle } from "../components/exhibits/useLiveDoodle";
-import { experience, profile, projects, type Project } from "../data";
+import {
+  experience,
+  experienceId,
+  profile,
+  projects,
+  type Project,
+} from "../data";
 
 /** The drawing surface's width. Set in app.css so it can track the
     window: the front page is sized to fit one screen. */
@@ -91,7 +98,10 @@ function Identity() {
         <TypesetTitle
           text={profile.name}
           style={{
-            fontSize: "clamp(2.75rem, min(5.6vw, 8.5vh), 5.25rem)",
+            /* One line: "Anthony Garcia" sets about 6.2em wide, so
+               15.5cqi keeps it inside the column at any width. */
+            fontSize: "clamp(2.25rem, min(15.5cqi, 8.5vh), 5.25rem)",
+            whiteSpace: "nowrap",
             fontWeight: "var(--weight-medium)",
             letterSpacing: "var(--tracking-display)",
             lineHeight: 0.98,
@@ -409,12 +419,18 @@ function ExperienceList() {
               {/* Always in the page, shown by CSS: open on click here,
                   and laid out in full where the sheet runs to a second
                   screen (see app.css). */}
-              <p
+              <div
                 id={`job-note-${i}`}
                 className={`job-note${isOpen ? " is-open" : ""}`}
               >
-                {item.detail}
-              </p>
+                {/* The first two bullets; the rest are on the
+                    Experience page, opened at this role. */}
+                <ExperienceDetail
+                  item={item}
+                  limit={2}
+                  moreHref={`#/experience/${experienceId(item)}`}
+                />
+              </div>
             </div>
           );
         })}

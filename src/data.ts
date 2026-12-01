@@ -192,42 +192,102 @@ export const skills: SkillCategory[] = [
   },
 ];
 
+/** One résumé bullet: the bold lead, then the rest of the line. */
+export interface ExperienceBullet {
+  lead?: string;
+  text: string;
+}
+
 export interface ExperienceItem {
   period: string;
   role: string;
   org: string;
-  detail: string;
+  /** The résumé's unbulleted italic line above the bullets, if any. */
+  intro?: string;
+  bullets: ExperienceBullet[];
   current?: boolean;
 }
 
+/** A role's anchor on the Experience page, from its org and start:
+    #/experience/<id>, e.g. "rbc-borealis-2027". */
+export function experienceId(item: ExperienceItem): string {
+  const org = item.org.toLowerCase().replace(/\(.*?\)/g, "").trim();
+  const year = item.period.match(/\d{4}/)?.[0] ?? "";
+  return `${org.replace(/[^a-z0-9]+/g, "-")}-${year}`.replace(/-+/g, "-");
+}
+
+/* Worded exactly as the résumé. Keep the two in step: edit the résumé
+   first, then copy the lines across. */
 export const experience: ExperienceItem[] = [
   {
     period: "Jan 2027 to Apr 2027",
-    role: "Machine Learning Software Engineer",
+    role: "Machine Learning Software Engineer Intern",
     org: "RBC Borealis",
-    detail:
-      "Incoming. Joining the Knowledge AI team behind RBC's firm-wide NLP assistant for internal policy questions.",
+    bullets: [
+      {
+        lead: "Will build a RAG platform",
+        text: "for LLM Q&A on policies (FastAPI, React, PGVector) via web UI and MCP server.",
+      },
+    ],
   },
   {
     period: "May 2026 to Dec 2026",
-    role: "Software Developer",
+    role: "Software Developer Intern",
     org: "Royal Bank of Canada (RBC)",
-    detail:
-      "Full-stack features on RBC's client-facing mortgage pre-approval platform, used by tens of thousands of clients. Angular and TypeScript on the front end, Java Spring Boot REST services with SQL behind it, plus Python and SQL tooling for the squad.",
+    intro:
+      "Mortgage pre-approval platform (Angular, Spring Boot, SQL): ~10,000 pre-approvals/month, $50M+ generated.",
+    bullets: [
+      {
+        lead: "Co-developed a mortgage switch pre-approval flow reaching 4M+ visitors,",
+        text: "from build to production support.",
+      },
+      {
+        lead: "Replaced 2-3 hours of manual design review per pass",
+        text: "with a Playwright PoC that diffs ~20 UAT pages pixel by pixel against designs; wrote its documentation, adopted by designers.",
+      },
+      {
+        lead: "Enabled real-time production error monitoring",
+        text: "with a Splunk dashboard showing errors by name and count.",
+      },
+      {
+        lead: "Shipped 50+ full stack tickets",
+        text: "(Angular, Spring Boot, SQL) with Jest unit tests and GitHub Actions CI/CD.",
+      },
+      {
+        lead: "Resolved 15+ critical P1/P2 security vulnerabilities",
+        text: "across 10+ repos flagged by Snyk, SonarQube, DAST, and LLM scans, fixing dependencies, auth, and input validation within SLA to keep releases unblocked.",
+      },
+      {
+        lead: "Performed code reviews on teammates' and AI-generated code",
+        text: "for correctness and design, using GitHub Copilot, Claude Code, Devin, and an AI PR analyzer workflow.",
+      },
+    ],
     current: true,
   },
   {
     period: "May 2025 to Aug 2025",
-    role: "Software Engineer",
+    role: "Software Engineer Intern",
     org: "Bimen Business Consultants",
-    detail:
-      "Helped build a React and Node.js warehouse management tool that lets a client accept, provision, and adjust stock against incoming orders, replacing a slow, error-prone Excel workflow. Also automated the filing of 500+ legal documents a day with PowerShell scripts and error alerts, saving 30 minutes a day.",
+    bullets: [
+      {
+        lead: "Cut a client's staff hours ~75% and eliminated manual entry errors",
+        text: "by co-building a React/Node.js warehouse tool that replaced their Excel inventory and legacy order system.",
+      },
+      {
+        lead: "Saved ~10 hours/week",
+        text: "by automating the filing of 500+ legal documents daily with PowerShell and error alerts.",
+      },
+    ],
   },
   {
+    // Cut from the résumé for space; this is its last wording there.
     period: "Oct 2022 to Apr 2023",
     role: "Web Developer (Volunteer)",
     org: "Wireless Freedom",
-    detail:
-      "Built a full-stack site in Laravel and a K-Nearest Neighbours model that predicts a client's next purchase from their history.",
+    bullets: [
+      {
+        text: "Built a full stack website with Laravel (PHP) and implemented a K Nearest Neighbours model to predict clients' next purchases from purchase history.",
+      },
+    ],
   },
 ];
