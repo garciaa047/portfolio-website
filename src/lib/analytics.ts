@@ -6,12 +6,12 @@
 
    This file adds what GA cannot see on its own:
    - page views for the hash routes. The site is one document, so GA would
-     otherwise count every dossier and the record page as the front page.
+     otherwise count every page as the front page.
    - a `ui_click` event for every link and button, so a report can rank
      what gets clicked and show what never does.
    - a `scroll` event when a visitor reaches the bottom of a page. GA's own
      scroll tracking fires once per document load, so it would miss every
-     dossier opened from the front page.
+     page opened from the front page.
 
    Enhanced measurement should be off for the web stream in GA (Admin →
    Data streams), or its history-based page views double-count these.

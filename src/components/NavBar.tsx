@@ -56,7 +56,7 @@ export function NavBar({
   }, []);
 
   // The page we're on: a route link is active on its own page and the
-  // pages under it, so a dossier (#/projects/<slug>) lights up Projects.
+  // pages under it, so a project card (#/projects/<slug>) lights up Projects.
   // Read on render; App re-renders this bar on every route change.
   const hash = window.location.hash;
   const isActive = (href: string) =>

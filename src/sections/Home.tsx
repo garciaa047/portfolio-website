@@ -27,7 +27,7 @@ const REEL = "calc(var(--tray) + 26px)";
  * on a laptop or desktop so there is nothing to scroll. Who I am and
  * where I've worked on the left; on the right the two projects as working
  * exhibits, the trained policy on film and the classifier ready to be
- * drawn on. The long-form material lives on each project's dossier. On
+ * drawn on. Each project's full card is on the Projects page. On
  * narrower screens it becomes an ordinary scrolling column.
  */
 export function Home({ theme }: { theme: "light" | "dark" }) {
@@ -273,7 +273,7 @@ function Exhibit({
         {children}
 
         <div className="exhibit-links">
-          <LinkArrow href={href}>Dossier</LinkArrow>
+          <LinkArrow href={href}>Details</LinkArrow>
           {project.github && (
             <LinkArrow
               href={project.github}
@@ -327,26 +327,11 @@ function DoodleExhibit({
   );
 }
 
-/** A living status: red pulse dot and a red-ink label. */
+/** A living status: red pulse dot and a red-ink label. Styled in
+    app.css, shared with the Projects page. */
 function Status({ children }: { children: React.ReactNode }) {
   return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "var(--space-2)",
-        fontFamily: "var(--font-mono)",
-        fontSize: "var(--label-sm)",
-        letterSpacing: "var(--tracking-label)",
-        textTransform: "uppercase",
-        color: "var(--annotation)",
-        border: "1px solid var(--annotation-soft)",
-        borderRadius: "var(--radius-sm)",
-        padding: "2px var(--space-2)",
-        background: "var(--annotation-faint)",
-        whiteSpace: "nowrap",
-      }}
-    >
+    <span className="proj-status">
       <span className="pulse-dot" />
       {children}
     </span>

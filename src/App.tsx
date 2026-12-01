@@ -3,7 +3,6 @@ import { flushSync } from "react-dom";
 import { NavBar } from "./components/NavBar";
 import { Home } from "./sections/Home";
 import { RecordPage } from "./sections/RecordPage";
-import { ProjectPage } from "./sections/ProjectPage";
 import { ProjectsPage } from "./sections/ProjectsPage";
 import { ExperiencePage } from "./sections/ExperiencePage";
 import { useTheme } from "./useTheme";
@@ -37,8 +36,7 @@ type Route =
   | { name: "marks" }
   | { name: "record" }
   | { name: "experience"; focus?: string }
-  | { name: "projects" }
-  | { name: "project"; slug: string };
+  | { name: "projects"; focus?: string };
 
 function getRoute(): Route {
   const hash = window.location.hash.replace(/^#/, "");
@@ -48,27 +46,23 @@ function getRoute(): Route {
   // #/experience, or #/experience/<role id> to open the page at a role.
   const exp = hash.match(/^\/experience(?:\/([\w-]+))?/);
   if (exp) return { name: "experience", focus: exp[1] };
-  const project = hash.match(/^\/projects\/([\w-]+)/);
-  if (project) return { name: "project", slug: project[1] };
-  if (/^\/projects\/?$/.test(hash)) return { name: "projects" };
+  // #/projects, or #/projects/<slug> to open the page at a project.
+  const proj = hash.match(/^\/projects(?:\/([\w-]+))?\/?$/);
+  if (proj) return { name: "projects", focus: proj[1] };
   return { name: "home" };
-}
-
-/** Which page a route shows. Two routes with the same key are the same
-    page, e.g. the front page at #top and at #experience. */
-function pageKey(route: Route): string {
-  return route.name === "project" ? `project/${route.slug}` : route.name;
 }
 
 function useRoute() {
   const [route, setRoute] = React.useState<Route>(getRoute);
-  const pageRef = React.useRef(pageKey(route));
+  // Which page is showing. Two routes with the same name are the same
+  // page, e.g. the front page at #top and at #experience.
+  const pageRef = React.useRef(route.name);
 
   React.useEffect(() => {
     const onHash = () => {
       const next = getRoute();
-      const samePage = pageKey(next) === pageRef.current;
-      pageRef.current = pageKey(next);
+      const samePage = next.name === pageRef.current;
+      pageRef.current = next.name;
 
       // A change of page runs as a view transition, styled as a page
       // turn in app.css. Anchor jumps within a page, browsers without
@@ -103,10 +97,10 @@ export function App() {
   const [theme, toggleTheme] = useTheme();
   const route = useRoute();
 
-  // Landing on home via an in-page anchor, like "#projects" from a
-  // dossier's back link. The section does not exist yet when the browser
-  // tries to scroll to it, so finish the jump after render. Instant, so
-  // the page turn opens on the section instead of scrolling to it.
+  // Landing on home via an in-page anchor, like "#experience". The
+  // section does not exist yet when the browser tries to scroll to it,
+  // so finish the jump after render. Instant, so the page turn opens on
+  // the section instead of scrolling to it.
   React.useEffect(() => {
     if (route.name !== "home") return;
     const id = window.location.hash.replace(/^#/, "");
@@ -136,9 +130,8 @@ export function App() {
   if (route.name === "record") page = <RecordPage />;
   else if (route.name === "experience")
     page = <ExperiencePage focus={route.focus} />;
-  else if (route.name === "projects") page = <ProjectsPage />;
-  else if (route.name === "project")
-    page = <ProjectPage slug={route.slug} theme={theme} />;
+  else if (route.name === "projects")
+    page = <ProjectsPage focus={route.focus} theme={theme} />;
   else page = <Home theme={theme} />;
 
   // Every page shares the one nav bar. The front page is a wider sheet

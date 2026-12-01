@@ -1,20 +1,41 @@
 import React from "react";
-import { SectionHeader } from "../components/SectionHeader";
+import { CornerMarks } from "../components/Decor";
 import { LinkArrow } from "../components/LinkArrow";
-import { projects } from "../data";
+import { SectionHeader } from "../components/SectionHeader";
+import { Tag } from "../components/Tag";
+import { DoodleLab } from "../components/doodle/DoodleLab";
+import { ReplayTheater } from "../components/pandaplace/ReplayTheater";
+import { projects, type Project } from "../data";
 
 /**
- * ProjectsPage: every project on one page, reached from the nav at
- * #/projects. Each entry links on to its dossier at #/projects/<slug>.
+ * ProjectsPage: every project as one card, reached from the nav at
+ * #/projects. #/projects/<slug> (the front page's "Details") opens the
+ * page at that card.
  *
- * Groundwork only: a plain list from `projects` in data.ts. The layout
- * is still to be designed.
+ * Each card leads with the real thing, running: the trained policy on
+ * MuJoCo footage, the classifier ready to be drawn on. Beside it, the
+ * numbers worth reading first and three short notes on how it works.
+ * Styles are in app.css (.proj-*).
  */
-export function ProjectsPage() {
+export function ProjectsPage({
+  focus,
+  theme,
+}: {
+  focus?: string;
+  theme: "light" | "dark";
+}) {
+  const firstScroll = React.useRef(true);
   React.useEffect(() => {
-    // Instant, so the page turn opens at the top (see ProjectPage).
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, []);
+    const first = firstScroll.current;
+    firstScroll.current = false;
+    const el = focus ? document.getElementById(`project-${focus}`) : null;
+    if (el) {
+      el.scrollIntoView({ behavior: first ? "instant" : "smooth" });
+    } else if (first) {
+      // Instant, so the page turn opens at the top.
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [focus]);
 
   return (
     <div style={{ position: "relative", zIndex: 1 }}>
@@ -27,30 +48,113 @@ export function ProjectsPage() {
       >
         <SectionHeader index="01" eyebrow="The catalog" title="Projects" />
 
-        <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        <ol className="proj-list">
           {projects.map((p) => (
-            <li
-              key={p.slug}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "var(--space-2)",
-                padding: "var(--space-5) 0",
-                borderTop: "var(--border-hair)",
-              }}
-            >
-              <span className="mono-label">No. {p.index}</span>
-              <h2 style={{ fontSize: "var(--text-2xl)" }}>
-                <a href={`#/projects/${p.slug}`}>{p.title}</a>
-              </h2>
-              <p style={{ color: "var(--text-body)" }}>{p.summary}</p>
-              <span>
-                <LinkArrow href={`#/projects/${p.slug}`}>Dossier</LinkArrow>
-              </span>
+            <li key={p.slug}>
+              <ProjectCard project={p} theme={theme} />
             </li>
           ))}
         </ol>
       </main>
     </div>
+  );
+}
+
+function ProjectCard({
+  project,
+  theme,
+}: {
+  project: Project;
+  theme: "light" | "dark";
+}) {
+  return (
+    <article id={`project-${project.slug}`} className="proj-card">
+      <CornerMarks opacity={0.3} />
+
+      <header className="proj-head">
+        <div className="proj-kicker">
+          <span className="mono-label">
+            No. {project.index} · {project.kind}
+          </span>
+          {project.status && <Status>{project.status}</Status>}
+        </div>
+        <h2>{project.title}</h2>
+        <p className="proj-pitch">{project.pitch}</p>
+      </header>
+
+      <div className="proj-figure">
+        {project.slug === "doodle-classifier" ? (
+          <DoodleLab theme={theme} />
+        ) : (
+          <figure className="proj-panel">
+            <ReplayTheater size={540} />
+            <figcaption className="proj-caption">
+              The trained policy, straight from the simulator. Red sphere is
+              the goal, blue cube the object.
+            </figcaption>
+          </figure>
+        )}
+      </div>
+
+      <div className="proj-facts">
+        <dl className="proj-metrics">
+          {project.metrics.map((m) => (
+            <div key={m.label}>
+              <dt>{m.label}</dt>
+              <dd>{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <ol className="proj-notes">
+          {project.notes.map((n) => (
+            <li key={n.title}>
+              <span className="mono-label">{n.title}</span>
+              <p>{n.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <footer className="proj-foot">
+        <div className="proj-tags" aria-label="Stack">
+          {project.tags.map((t) => (
+            <Tag key={t}>{t}</Tag>
+          ))}
+        </div>
+        <div className="proj-links">
+          {project.live && (
+            <LinkArrow
+              href={project.live}
+              target="_blank"
+              rel="noopener noreferrer"
+              direction="up-right"
+            >
+              Live
+            </LinkArrow>
+          )}
+          {project.github && (
+            <LinkArrow
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              direction="up-right"
+            >
+              Code
+            </LinkArrow>
+          )}
+        </div>
+      </footer>
+    </article>
+  );
+}
+
+/** A living status: red pulse dot and a red-ink label. */
+function Status({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="proj-status">
+      <span className="pulse-dot" />
+      {children}
+    </span>
   );
 }

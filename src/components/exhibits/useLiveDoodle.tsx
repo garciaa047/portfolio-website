@@ -9,12 +9,12 @@ import { DrawingCanvas, type DrawingCanvasHandle } from "../doodle/DrawingCanvas
 import { PredictionPanel } from "../doodle/PredictionPanel";
 import { SPECIMENS } from "../doodle/specimens";
 
-const PREDICT_INTERVAL = 70; // ms, the cadence the dossier's lab uses
+const PREDICT_INTERVAL = 70; // ms, the cadence the Projects page's lab uses
 const HOLD_MS = 2600; // how long a finished sample stays before the next
 
 /**
  * useLiveDoodle: the classifier at front-page size. The same trained
- * weights the dossier runs, with just the tray and the verdict: no
+ * weights the Projects page runs, with just the tray and the verdict: no
  * network view, no recorder. Returns the two pieces separately so the
  * exhibit can set the tray as its figure and the verdict in its text.
  *

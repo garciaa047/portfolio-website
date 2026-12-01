@@ -385,7 +385,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Page turns: moving between the front page, a dossier, and the record
+/* Page turns: moving between the front page and the other pages
    runs as a view transition (see useRoute in App.tsx). The old page
    fades to bare paper, then the new one rises onto it. Browsers without
    the API just swap pages; reduced-motion skips the transition in JS.  */
@@ -1089,6 +1089,258 @@
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Projects page (ProjectsPage.tsx): one card per project. The live
+   figure leads; the numbers and how it works sit beside it. */
+
+.proj-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.proj-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-template-areas:
+    "head   head"
+    "figure facts"
+    "foot   foot";
+  gap: var(--space-6) var(--space-7);
+  padding: var(--space-7);
+  background: var(--surface-raised);
+  border: var(--border-hair);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  scroll-margin-top: calc(var(--nav-h) + var(--space-5));
+  transition:
+    var(--t-colors),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+.proj-card:hover {
+  box-shadow: var(--shadow-paper);
+}
+
+.proj-head {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.proj-kicker {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.proj-head h2 {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+  margin: 0;
+}
+.proj-pitch {
+  max-width: var(--measure);
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  color: var(--text-body);
+}
+
+/* The live figure, on a sunken plate. */
+.proj-figure {
+  grid-area: figure;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.proj-figure > .proj-panel {
+  flex: 1;
+}
+.proj-panel > :first-child {
+  margin-block: auto;
+}
+.proj-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border: var(--border-hair);
+  border-radius: var(--radius-sm);
+}
+.proj-caption {
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-muted);
+  text-align: center;
+}
+/* The doodle bench, one plate: the class chips, the tray, and the
+   network beneath at the plate's full width, which it needs for its
+   output labels. */
+.lab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.lab-grid {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+.lab-grid > :last-child {
+  width: 100%;
+}
+
+/* The numbers, then how it works. The first figure is the headline
+   result, so it takes the red ink. */
+.proj-facts {
+  grid-area: facts;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.proj-metrics {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.proj-metrics > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-top: var(--border-hair);
+}
+.proj-metrics > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.proj-metrics dd {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  color: var(--text-strong);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.proj-metrics > div:first-child dd {
+  color: var(--annotation);
+}
+.proj-metrics dt {
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.proj-notes {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-5) 0 0;
+  border-top: var(--border-hair);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.proj-notes li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.proj-notes p {
+  margin: 0;
+  color: var(--text-body);
+  line-height: var(--leading-normal);
+}
+
+.proj-foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  padding-top: var(--space-4);
+  border-top: var(--border-hair);
+}
+.proj-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.proj-links {
+  display: flex;
+  gap: var(--space-5);
+}
+
+/* A living status: red pulse dot and a red-ink label. */
+.proj-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--annotation);
+  border: 1px solid var(--annotation-soft);
+  border-radius: var(--radius-sm);
+  padding: 2px var(--space-2);
+  background: var(--annotation-faint);
+  white-space: nowrap;
+}
+
+/* Narrower: the figure takes the full width, and the numbers run in a
+   row beneath it. */
+@media (max-width: 1020px) {
+  .proj-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "figure"
+      "facts"
+      "foot";
+  }
+  .proj-metrics {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+  }
+  .proj-metrics > div {
+    flex: 1 1 10rem;
+    padding: 0;
+    border-top: 0;
+  }
+}
+@media (max-width: 700px) {
+  .proj-card {
+    padding: var(--space-5);
+    gap: var(--space-5);
+  }
+  .proj-head h2 {
+    font-size: var(--text-2xl);
+  }
+}
+
 /* App-level layout helpers: mostly responsive collapses for the
    grids that are inline-styled in the section components. */
 
@@ -1107,14 +1359,6 @@
   }
 }
 
-/* Doodle laboratory and dossier layouts collapse a little earlier. The
-   network canvas wants real width before it shares a row. */
-@media (max-width: 980px) {
-  .lab-grid,
-  .lab-grid-2 {
-    grid-template-columns: 1fr !important;
-  }
-}
 
 @media (max-width: 560px) {
   :root {

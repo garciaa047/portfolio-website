@@ -27,43 +27,49 @@ export const nav = [
   { label: "Studies", href: "#/marks" },
 ];
 
+/** A headline number on a project card: the figure, then what it counts. */
+export interface ProjectMetric {
+  value: string;
+  label: string;
+}
+
+/** One short note on how a project works. */
+export interface ProjectNote {
+  title: string;
+  text: string;
+}
+
 export interface Project {
   index: string;
-  /** URL slug for the project's dossier page, e.g. #/projects/<slug>. */
+  /** The card's anchor on the Projects page: #/projects/<slug>. */
   slug: string;
   title: string;
   summary: string;
-  /** The summary cut to two sentences, for the front page's exhibits.
-      The dossier keeps the full summary. */
+  /** The summary cut to two sentences, for the front page's exhibits. */
   brief?: string;
   /** A phrase to underline in red pen. Must appear word for word in
       the brief (or in the summary, if there is no brief). */
   penMark?: string;
+  /** One sentence under the title on the Projects page. The numbers
+      sit in `metrics`, so this says only what the project is. */
+  pitch: string;
+  /** What the live figure is, beside the number: "real footage". */
+  kind: string;
+  /** The results worth reading first, three at most. */
+  metrics: ProjectMetric[];
+  /** How it works, three notes at most. */
+  notes: ProjectNote[];
   tags: string[];
   github?: string;
   live?: string;
-  featured?: boolean;
   status?: string;
-  /** Which animated plate illustrates this entry, if it has no still. */
-  figure?: "robot-arm" | "neural-net";
-  /** A still of the real thing, shown instead of the animated plate.
-      Both were captured off the project's own dossier page. */
+  /** A still of the real thing, shown when the live figure can't run. */
   still?: string;
   /** Alt text for the still. */
   stillAlt?: string;
-  /** "photo" stills are rendered from a simulator and get the dossier's
-      desaturate-until-hover treatment plus a hairline border. "line"
-      stills are already in the site's ink-on-paper palette, so they sit
-      on the plate unfiltered and unframed. */
-  stillTone?: "photo" | "line";
-  /** A "line" still is baked at one theme's colours, so it needs a dark
-      counterpart; the card shows whichever matches the active theme. */
+  /** A still baked at the light theme's colours needs a dark
+      counterpart; the figure shows whichever matches the theme. */
   stillDark?: string;
-  /** Plate number and caption, e.g. "Fig. 2, two-link arm". */
-  figNo?: string;
-  figCaption?: string;
-  /** Margin note in red ink. */
-  annotation?: string;
 }
 
 export const projects: Project[] = [
@@ -76,28 +82,42 @@ export const projects: Project[] = [
     brief:
       "A Franka Panda arm in MuJoCo learns pick-and-place from a sparse reward, with SAC, hindsight replay and a six-stage curriculum. 96 to 100% success on three randomized suites.",
     penMark: "96 to 100% success",
+    pitch:
+      "A Franka Panda arm in MuJoCo learns to pick up a cube and place it at a goal, from a sparse reward alone. No demonstrations, no reward shaping.",
+    kind: "real footage",
+    metrics: [
+      { value: "96–100%", label: "success on three held-out suites" },
+      { value: "~400k", label: "steps to converge, 1.5 h on CPU" },
+      { value: "6", label: "curriculum stages, gated on success" },
+    ],
+    notes: [
+      {
+        title: "The learner",
+        text: "SAC with hindsight experience replay: a failed episode is relabeled as if wherever the cube landed had been the goal.",
+      },
+      {
+        title: "The hard part",
+        text: "Random exploration almost never grasps. Overlapping goal ranges between stages, and some episodes started with the cube in the gripper, break that wall.",
+      },
+      {
+        title: "The result",
+        text: "Object and goal fully randomized, every training aid off. 85% of goals need a real grasp and lift.",
+      },
+    ],
     tags: [
       "Python",
       "MuJoCo",
       "Gymnasium",
       "Stable-Baselines3",
       "PyTorch",
-      "TensorBoard",
       "SAC",
       "HER",
-      "Curriculum",
     ],
     github: "https://github.com/garciaa047/PandaPlaceRL",
-    featured: true,
     status: "Solved",
-    figure: "robot-arm",
     still: "projects/pandaplace-still.webp",
-    stillTone: "photo",
     stillAlt:
       "The Panda arm in MuJoCo holding the cube at a goal above the table.",
-    figNo: "Fig. 2",
-    figCaption: "Trained policy, mid-place",
-    annotation: "solved. The clips on its page are the trained policy itself.",
   },
   {
     index: "02",
@@ -108,19 +128,35 @@ export const projects: Project[] = [
     brief:
       "A neural network in raw NumPy, backpropagation written by hand. 96% test accuracy, no frameworks.",
     penMark: "96% test accuracy",
+    pitch:
+      "A feedforward network written in raw NumPy, backpropagation by hand, that recognizes five classes of doodle. The trained weights run here, in your browser.",
+    kind: "live demo",
+    metrics: [
+      { value: "96%", label: "test accuracy, five classes" },
+      { value: "94.5–97.7%", label: "on every held-out class" },
+      { value: "123,909", label: "parameters, no frameworks" },
+    ],
+    notes: [
+      {
+        title: "The network",
+        text: "900, 128, 64, 5. He initialization, leaky ReLU, softmax cross-entropy with L2, and mini-batch gradient descent with momentum.",
+      },
+      {
+        title: "What it sees",
+        text: "Your sketch is cropped, scaled into a 24-pixel box and centered on a 30×30 grid, the same pipeline the training data went through.",
+      },
+      {
+        title: "The red ink",
+        text: "Each input pixel times the gradient of the winning class, from a backward pass run in the browser. It marks the strokes that decided the call.",
+      },
+    ],
     tags: ["Python", "NumPy", "Pillow", "Tkinter"],
     github:
       "https://github.com/garciaa047/Neural-Network-Doodle-Recognition-System",
-    featured: true,
-    figure: "neural-net",
     still: "projects/doodle-still.webp",
     stillDark: "projects/doodle-still-dark.webp",
-    stillTone: "line",
     stillAlt:
       "The network classifying a drawn clock at 100%, with the pixels that decided it marked in red.",
-    figNo: "Fig. 3",
-    figCaption: "Live activations, clock at 100%",
-    annotation: "the trained weights run live on its page. Draw, and watch it think.",
   },
 ];
 
