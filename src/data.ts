@@ -205,6 +205,9 @@ export interface ExperienceItem {
   /** The résumé's unbulleted italic line above the bullets, if any. */
   intro?: string;
   bullets: ExperienceBullet[];
+  /** The tools the role used, as tags on the Experience page. Taken
+      from the bullets, so they name nothing the résumé doesn't. */
+  stack?: string[];
   current?: boolean;
 }
 
@@ -229,6 +232,7 @@ export const experience: ExperienceItem[] = [
         text: "for LLM Q&A on policies (FastAPI, React, PGVector) via web UI and MCP server.",
       },
     ],
+    stack: ["FastAPI", "React", "PGVector", "RAG", "MCP"],
   },
   {
     period: "May 2026 to Dec 2026",
@@ -262,6 +266,15 @@ export const experience: ExperienceItem[] = [
         text: "for correctness and design, using GitHub Copilot, Claude Code, Devin, and an AI PR analyzer workflow.",
       },
     ],
+    stack: [
+      "Angular",
+      "Spring Boot",
+      "SQL",
+      "Jest",
+      "Playwright",
+      "Splunk",
+      "GitHub Actions",
+    ],
     current: true,
   },
   {
@@ -278,6 +291,7 @@ export const experience: ExperienceItem[] = [
         text: "by automating the filing of 500+ legal documents daily with PowerShell and error alerts.",
       },
     ],
+    stack: ["React", "Node.js", "PowerShell"],
   },
   {
     // Cut from the résumé for space; this is its last wording there.
@@ -289,5 +303,6 @@ export const experience: ExperienceItem[] = [
         text: "Built a full stack website with Laravel (PHP) and implemented a K Nearest Neighbours model to predict clients' next purchases from purchase history.",
       },
     ],
+    stack: ["Laravel", "PHP", "KNN"],
   },
 ];
