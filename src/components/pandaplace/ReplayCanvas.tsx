@@ -3,7 +3,7 @@ import { drawScene, Episode, ReplayMeta } from "./replay";
 
 /**
  * ReplayCanvas: plays back one recorded MuJoCo episode as monochrome
- * line art. Same conventions as MarkCanvas (theme-aware color from CSS,
+ * line art (theme-aware color from CSS,
  * devicePixelRatio-aware, reduced-motion shows the final frame), plus a
  * playhead: ~3 sim steps per screen frame, a beat of hold at the end,
  * then loop. `onDone` fires each time an episode finishes a pass.

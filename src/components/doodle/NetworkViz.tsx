@@ -235,7 +235,7 @@ export function NetworkViz({
           if (srcAct && smax > 0)
             alpha = 0.04 + 0.5 * Math.pow(s[k] / smax, 0.85);
           else if (!reduce && !result) {
-            // idle sweep, borrowed from the site's NeuralNetMark
+            // idle sweep
             const d = Math.abs(idleWave - seg - 0.5);
             alpha = 0.03 + Math.max(0, 0.1 - d * 0.16);
           }
