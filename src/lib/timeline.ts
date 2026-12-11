@@ -51,10 +51,13 @@ export function thisMonth(): number {
   return d.getFullYear() * 12 + d.getMonth();
 }
 
-/** "4 mo.", "1 yr 2 mo." */
-export function lengthLabel(months: number): string {
-  const y = Math.floor(months / 12);
-  const m = months % 12;
-  if (!y) return `${m} mo.`;
-  return m ? `${y} yr ${m} mo.` : `${y} yr`;
+/** A span's dates for the margin: "Jan to Apr 2027" when both ends
+    fall in one year, "May 2025 to Aug 2026" when they don't. */
+export function periodLabel(span: Pick<Span, "start" | "end">): string {
+  const a = monthLabel(span.start);
+  const b = monthLabel(span.end - 1);
+  const [am, ay] = a.split(" ");
+  const [bm, by] = b.split(" ");
+  if (ay === by) return am === bm ? b : `${am} to ${b}`;
+  return `${a} to ${b}`;
 }

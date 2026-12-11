@@ -2,7 +2,6 @@ import React from "react";
 import { flushSync } from "react-dom";
 import { NavBar } from "./components/NavBar";
 import { Home } from "./sections/Home";
-import { RecordPage } from "./sections/RecordPage";
 import { ProjectsPage } from "./sections/ProjectsPage";
 import { ExperiencePage } from "./sections/ExperiencePage";
 import { useTheme } from "./useTheme";
@@ -11,13 +10,13 @@ import "./app.css";
 
 type Route =
   | { name: "home" }
-  | { name: "record" }
   | { name: "experience"; focus?: string }
   | { name: "projects"; focus?: string };
 
 function getRoute(): Route {
   const hash = window.location.hash.replace(/^#/, "");
-  if (hash.startsWith("/record")) return { name: "record" };
+  // The old Record page now lives at the foot of Experience.
+  if (hash.startsWith("/record")) return { name: "experience" };
   // #/experience, or #/experience/<role id> to open the page at a role.
   const exp = hash.match(/^\/experience(?:\/([\w-]+))?/);
   if (exp) return { name: "experience", focus: exp[1] };
@@ -81,8 +80,7 @@ export function App() {
   }, [route.name]);
 
   let page: React.ReactNode;
-  if (route.name === "record") page = <RecordPage />;
-  else if (route.name === "experience")
+  if (route.name === "experience")
     page = <ExperiencePage focus={route.focus} />;
   else if (route.name === "projects")
     page = <ProjectsPage focus={route.focus} theme={theme} />;

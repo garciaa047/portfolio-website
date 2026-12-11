@@ -1,20 +1,18 @@
 import React from "react";
 import { ExperienceDetail } from "../components/ExperienceDetail";
 import { Page } from "../components/Page";
-import { Tag } from "../components/Tag";
-import { experience, experienceId } from "../data";
-import { lengthLabel, thisMonth, toSpans } from "../lib/timeline";
+import { education, experience, experienceId, skills } from "../data";
+import { parseMonth, periodLabel, thisMonth, toSpans } from "../lib/timeline";
 
 /**
  * ExperiencePage: every role in full, reached from the nav at
- * #/experience. The front page keeps its short list; this is where the
- * whole of each post can be read. #/experience/<id> (the front page's
- * "View more") opens the page at that role.
+ * #/experience. #/experience/<id> (the front page's "View more") opens
+ * the page at that role.
  *
- * Each row keeps its dates in a left margin: the period, its length,
- * and a Current or Incoming mark worked out from today's date, so the
- * page moves on by itself. On the right, the role, the résumé's lines,
- * and the stack it used. Styles are in app.css (.xp-*).
+ * One row per role: the dates in a narrow left column, with Current or
+ * Incoming worked out from today's date; on the right the role and org,
+ * the résumé's bullets, and the stack as one quiet line. Education and
+ * skills follow, in the résumé's order. Styles are in app.css (.xp-*).
  */
 export function ExperiencePage({ focus }: { focus?: string }) {
   const now = thisMonth();
@@ -29,49 +27,88 @@ export function ExperiencePage({ focus }: { focus?: string }) {
     if (el) {
       el.scrollIntoView({ behavior: first ? "instant" : "smooth" });
     } else if (first) {
-      // Instant, so the page turn opens at the top (see ProjectPage).
+      // Instant, so the page turn opens at the top.
       window.scrollTo({ top: 0, behavior: "instant" });
     }
   }, [focus]);
 
+  const [eduFrom, eduTo] = education.period.split(/\s+to\s+/);
+  const eduSpan = { start: parseMonth(eduFrom), end: parseMonth(eduTo) + 1 };
+
   return (
     <Page title="Experience" lede="Where I've worked so far, most recent first.">
+      <ol className="xp-list">
+        {roles.map((span) => {
+          const { item, tense } = span;
+          const id = experienceId(item);
+          return (
+            <li key={id} id={`role-${id}`} className="xp-entry">
+              <div className="xp-meta">
+                <span>{periodLabel(span)}</span>
+                {tense === "present" && (
+                  <span className="xp-tense is-present">
+                    <span className="pulse-dot" aria-hidden="true" />
+                    Current
+                  </span>
+                )}
+                {tense === "future" && (
+                  <span className="xp-tense">Incoming</span>
+                )}
+              </div>
 
-        <ol className="xp-list">
-          {roles.map(({ item, months, tense }) => {
-            const id = experienceId(item);
-            return (
-              <li key={id} id={`role-${id}`} className="xp-entry">
-                <div className="xp-meta">
-                  <span className="xp-period">{item.period}</span>
-                  <span>{lengthLabel(months)}</span>
-                  {tense === "present" && (
-                    <span className="xp-tense is-present">
-                      <span className="pulse-dot" aria-hidden="true" />
-                      Current
-                    </span>
-                  )}
-                  {tense === "future" && (
-                    <span className="xp-tense is-future">Incoming</span>
-                  )}
-                </div>
+              <div className="xp-body">
+                <h2>
+                  {item.role}
+                  <span className="xp-org"> · {item.org}</span>
+                </h2>
+                <ExperienceDetail item={item} />
+                {item.stack && (
+                  <p className="xp-stack">{item.stack.join(" · ")}</p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
 
-                <div className="xp-body">
-                  <span className="mono-label">{item.org}</span>
-                  <h2>{item.role}</h2>
-                  <ExperienceDetail item={item} />
-                  {item.stack && (
-                    <div className="xp-stack" aria-label="Stack">
-                      {item.stack.map((t) => (
-                        <Tag key={t}>{t}</Tag>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+      <section className="xp-section" aria-labelledby="education">
+        <h2 id="education" className="mono-label">
+          Education
+        </h2>
+        <div className="xp-entry">
+          <div className="xp-meta">
+            <span>{periodLabel(eduSpan)}</span>
+          </div>
+          <div className="xp-body">
+            <h2>
+              {education.degree}
+              <span className="xp-org"> · {education.school}</span>
+            </h2>
+            <div className="exp-detail">
+              <ul className="exp-bullets">
+                <li>cGPA {education.gpa}</li>
+                {education.notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="xp-section" aria-labelledby="skills">
+        <h2 id="skills" className="mono-label">
+          Skills
+        </h2>
+        <dl className="xp-skills">
+          {skills.map((group) => (
+            <div key={group.title} className="xp-entry">
+              <dt className="xp-meta">{group.title}</dt>
+              <dd>{group.skills.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </Page>
   );
 }

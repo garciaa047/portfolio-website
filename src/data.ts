@@ -1,6 +1,6 @@
 /* All site content lives here. Every fact tracks the resume at
-   public/resume.pdf: standing, project results, experience, skills,
-   achievements. Update the resume and this file together. */
+   public/resume.pdf: standing, project results, experience, education,
+   skills. Update the resume and this file together. */
 
 export const profile = {
   name: "Anthony Garcia",
@@ -27,7 +27,6 @@ export const profile = {
 export const nav = [
   { label: "Projects", href: "#/projects" },
   { label: "Experience", href: "#/experience" },
-  { label: "Record", href: "#/record" },
 ];
 
 /** A headline number on a project card: the figure, then what it counts. */
@@ -187,27 +186,26 @@ export const projects: Project[] = [
   },
 ];
 
-// Taken from the resume (public/resume.pdf).
-export const achievements: string[] = [
-  "2nd place overall at the TechPowHer Hackathon, July 2026, out of 22 teams and 178 participants.",
-  "Academic Excellence Renewable Scholarship ($9,000 total), renewed annually for maintaining a 4.15+ GPA.",
-  "cGPA 4.19 / 4.33 in the B.Sc. Computer Science at Toronto Metropolitan University.",
-  "96 to 100% success over 150 randomized episodes on pick-and-place with SAC, HER, and a six-stage curriculum.",
-  "96% test accuracy from a neural network built from scratch in NumPy.",
-  "Software Developer at RBC on a client-facing mortgage pre-approval platform.",
-];
+/* The résumé's education entry. Coursework sits here, as it does there. */
+export const education = {
+  school: "Toronto Metropolitan University",
+  degree: "B.Sc. Computer Science",
+  period: "Sep 2023 to Apr 2028",
+  gpa: "4.19 / 4.33",
+  notes: [
+    "Academic Excellence Renewable Scholarship ($9,000 total), renewed annually for maintaining a 4.15+ GPA.",
+    "Coursework: Data Structures, Algorithms, Databases, Operating Systems, Computer Security.",
+  ],
+};
 
 export interface SkillCategory {
   title: string;
-  /** Shelf mark, in the style of a library catalog. */
-  callNo: string;
   skills: string[];
 }
 
 export const skills: SkillCategory[] = [
   {
     title: "Languages",
-    callNo: "QA 76.7",
     skills: [
       "Java",
       "Python",
@@ -219,7 +217,6 @@ export const skills: SkillCategory[] = [
   },
   {
     title: "Frameworks & Libraries",
-    callNo: "QA 76.76",
     skills: [
       "PyTorch",
       "JAX/Flax",
@@ -234,7 +231,6 @@ export const skills: SkillCategory[] = [
   },
   {
     title: "Tools",
-    callNo: "QA 76.9",
     skills: [
       "Git",
       "GitHub Actions",
@@ -249,7 +245,6 @@ export const skills: SkillCategory[] = [
   },
   {
     title: "AI-Assisted Development",
-    callNo: "Q 325.6",
     skills: ["Claude Code", "Devin", "GitHub Copilot"],
   },
 ];
