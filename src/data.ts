@@ -162,7 +162,7 @@ export const projects: Project[] = [
     summary:
       "An LLM assistant that redeems Avion points from plain English. A multi-agent pipeline routes each request to travel, merchandise, or tech subagents. 2nd of 22 teams at the TechPowHer Hackathon.",
     pitch:
-      "An LLM assistant that redeems Avion points from plain English, built in a weekend at the TechPowHer Hackathon.",
+      "An LLM assistant, built at the TechPowHer Hackathon, that redeems Avion points from plain English.",
     metrics: [
       { value: "2nd", label: "of 22 teams, 178 participants" },
       { value: "3", label: "subagents: travel, merchandise, tech" },
