@@ -51,7 +51,9 @@ export function Home({ theme }: { theme: "light" | "dark" }) {
             className="home-plates"
             aria-label="Projects"
           >
-            {projects.map((p, i) =>
+            {/* Only the projects with a live figure: the sheet fits
+                two. The rest are on the Projects page. */}
+            {projects.filter((p) => p.still).map((p, i) =>
               p.slug === "doodle-classifier" ? (
                 <DoodleExhibit
                   key={p.slug}

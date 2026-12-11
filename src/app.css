@@ -1117,6 +1117,13 @@
     var(--t-colors),
     box-shadow var(--dur-base) var(--ease-out);
 }
+/* No live figure: the facts take the card's full width. */
+.proj-card.no-figure {
+  grid-template-areas:
+    "head  head"
+    "facts facts"
+    "foot  foot";
+}
 .proj-card:hover {
   box-shadow: var(--shadow-paper);
 }
@@ -1313,6 +1320,12 @@
     grid-template-areas:
       "head"
       "figure"
+      "facts"
+      "foot";
+  }
+  .proj-card.no-figure {
+    grid-template-areas:
+      "head"
       "facts"
       "foot";
   }

@@ -67,8 +67,24 @@ function ProjectCard({
   project: Project;
   theme: "light" | "dark";
 }) {
+  const figure =
+    project.slug === "doodle-classifier" ? (
+      <DoodleLab theme={theme} />
+    ) : project.slug === "pandaplace" ? (
+      <figure className="proj-panel">
+        <ReplayTheater size={540} />
+        <figcaption className="proj-caption">
+          The trained policy, straight from the simulator. Red sphere is the
+          goal, blue cube the object.
+        </figcaption>
+      </figure>
+    ) : null;
+
   return (
-    <article id={`project-${project.slug}`} className="proj-card">
+    <article
+      id={`project-${project.slug}`}
+      className={`proj-card${figure ? "" : " no-figure"}`}
+    >
       <CornerMarks opacity={0.3} />
 
       <header className="proj-head">
@@ -82,19 +98,7 @@ function ProjectCard({
         <p className="proj-pitch">{project.pitch}</p>
       </header>
 
-      <div className="proj-figure">
-        {project.slug === "doodle-classifier" ? (
-          <DoodleLab theme={theme} />
-        ) : (
-          <figure className="proj-panel">
-            <ReplayTheater size={540} />
-            <figcaption className="proj-caption">
-              The trained policy, straight from the simulator. Red sphere is
-              the goal, blue cube the object.
-            </figcaption>
-          </figure>
-        )}
-      </div>
+      {figure && <div className="proj-figure">{figure}</div>}
 
       <div className="proj-facts">
         <dl className="proj-metrics">

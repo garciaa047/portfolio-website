@@ -160,6 +160,31 @@ export const projects: Project[] = [
     stillAlt:
       "The network classifying a drawn clock at 100%, with the pixels that decided it marked in red.",
   },
+  {
+    index: "03",
+    slug: "avion-rewards",
+    title: "Avion Rewards multi-agent recommender",
+    summary:
+      "An LLM assistant that redeems Avion points from plain English. A multi-agent pipeline routes each request to travel, merchandise, or tech subagents. 2nd of 22 teams at the TechPowHer Hackathon.",
+    pitch:
+      "An LLM assistant that redeems Avion points from plain English, built in a weekend at the TechPowHer Hackathon.",
+    kind: "hackathon",
+    metrics: [
+      { value: "2nd", label: "of 22 teams, 178 participants" },
+      { value: "3", label: "subagents: travel, merchandise, tech" },
+    ],
+    notes: [
+      {
+        title: "The pipeline",
+        text: "A multi-agent LLM pipeline that routes each request to a travel, merchandise, or tech subagent.",
+      },
+      {
+        title: "The pitch",
+        text: "Presented to VPs, SVPs, and chief architects to evaluate a path to production.",
+      },
+    ],
+    tags: ["React", "Node.js", "GPT-4o mini"],
+  },
 ];
 
 // Taken from the resume (public/resume.pdf).
