@@ -81,7 +81,7 @@ export const projects: Project[] = [
     slug: "pandaplace",
     title: "PandaPlaceRL: robotic pick-and-place",
     summary:
-      "A Franka Panda arm in MuJoCo learns pick-and-place from a sparse reward. SAC with hindsight experience replay and a six-stage curriculum. 96 to 100% success on three randomized suites, converging in about 400k steps.",
+      "A Franka Panda arm in MuJoCo learns pick-and-place from a sparse reward. SAC with hindsight experience replay and a six-stage curriculum. 96 to 100% success over 150 randomized evaluation episodes, converging in about 1.5 hours on a CPU.",
     brief:
       "A Franka Panda arm in MuJoCo learns pick-and-place from a sparse reward, with SAC, hindsight replay and a six-stage curriculum. 96 to 100% success on three randomized suites.",
     penMark: "96 to 100% success",
@@ -89,9 +89,9 @@ export const projects: Project[] = [
       "A Franka Panda arm in MuJoCo learns to pick up a cube and place it at a goal, from a sparse reward alone. No demonstrations, no reward shaping.",
     kind: "real footage",
     metrics: [
-      { value: "96–100%", label: "success on three held-out suites" },
-      { value: "~400k", label: "steps to converge, 1.5 h on CPU" },
-      { value: "6", label: "curriculum stages, gated on success" },
+      { value: "96–100%", label: "success over 150 randomized episodes" },
+      { value: "4×", label: "faster than the step limit" },
+      { value: "~1.5 h", label: "to converge on a CPU" },
     ],
     notes: [
       {
@@ -99,22 +99,21 @@ export const projects: Project[] = [
         text: "SAC with hindsight experience replay: a failed episode is relabeled as if wherever the cube landed had been the goal.",
       },
       {
-        title: "The hard part",
-        text: "Random exploration almost never grasps. Overlapping goal ranges between stages, and some episodes started with the cube in the gripper, break that wall.",
+        title: "The curriculum",
+        text: "Six stages, from reaching to fully random pick-and-place, so the arm learns to lift. Random exploration almost never grasps on its own.",
       },
       {
-        title: "The result",
-        text: "Object and goal fully randomized, every training aid off. 85% of goals need a real grasp and lift.",
+        title: "The engineering",
+        text: "40 pytest tests in GitHub Actions CI, and training runs that resume and reproduce exactly.",
       },
     ],
     tags: [
       "Python",
+      "PyTorch",
       "MuJoCo",
       "Gymnasium",
       "Stable-Baselines3",
-      "PyTorch",
-      "SAC",
-      "HER",
+      "pytest",
     ],
     github: "https://github.com/garciaa047/PandaPlaceRL",
     status: "Solved",
@@ -127,7 +126,7 @@ export const projects: Project[] = [
     slug: "doodle-classifier",
     title: "Doodle classifier, built from scratch",
     summary:
-      "A feedforward network in raw NumPy, manual backpropagation included. 96% test accuracy on five-class doodle recognition, 94.5 to 97.7% on every held-out class. No frameworks.",
+      "A feedforward network in raw NumPy, manual backpropagation included. 96% test accuracy on 3,000 held-out drawings, with a train/validation gap under 2 points. No frameworks.",
     brief:
       "A neural network in raw NumPy, backpropagation written by hand. 96% test accuracy, no frameworks.",
     penMark: "96% test accuracy",
@@ -135,14 +134,14 @@ export const projects: Project[] = [
       "A feedforward network written in raw NumPy, backpropagation by hand, that recognizes five classes of doodle. The trained weights run here, in your browser.",
     kind: "live demo",
     metrics: [
-      { value: "96%", label: "test accuracy, five classes" },
-      { value: "94.5–97.7%", label: "on every held-out class" },
-      { value: "123,909", label: "parameters, no frameworks" },
+      { value: "96%", label: "test accuracy on 3,000 held-out drawings" },
+      { value: "<2 pts", label: "gap between train and validation" },
+      { value: "~75 ms", label: "per live classification" },
     ],
     notes: [
       {
         title: "The network",
-        text: "900, 128, 64, 5. He initialization, leaky ReLU, softmax cross-entropy with L2, and mini-batch gradient descent with momentum.",
+        text: "900, 128, 64, 5, in pure NumPy. Backpropagation by hand and mini-batch gradient descent with momentum. Rotation, shift and noise triple the training data.",
       },
       {
         title: "What it sees",
@@ -168,7 +167,7 @@ export const achievements: string[] = [
   "2nd place overall at the TechPowHer Hackathon, July 2026, out of 22 teams and 178 participants.",
   "Academic Excellence Renewable Scholarship ($9,000 total), renewed annually for maintaining a 4.15+ GPA.",
   "cGPA 4.19 / 4.33 in the B.Sc. Computer Science at Toronto Metropolitan University.",
-  "96 to 100% success on sparse-reward pick-and-place with SAC, HER, and a six-stage curriculum.",
+  "96 to 100% success over 150 randomized episodes on pick-and-place with SAC, HER, and a six-stage curriculum.",
   "96% test accuracy from a neural network built from scratch in NumPy.",
   "Software Developer at RBC on a client-facing mortgage pre-approval platform.",
 ];
