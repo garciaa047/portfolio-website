@@ -283,6 +283,14 @@
 }
 
 /* Active nav link. */
+.nav-links {
+  gap: var(--space-6);
+}
+@media (max-width: 700px) {
+  .nav-links {
+    gap: var(--space-4);
+  }
+}
 .nav-link {
   position: relative;
 }
@@ -1135,8 +1143,8 @@
 .proj-metrics {
   margin: 0 0 var(--space-2);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-  gap: var(--space-4) var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: var(--space-4);
 }
 .proj-metrics > div {
   display: flex;
@@ -1233,8 +1241,22 @@
 }
 
 @media (max-width: 700px) {
-  .nav-links {
-    display: none !important;
+  /* Phones: the two links stay, closer together. The name gives way
+     to the globe on the narrowest screens. */
+  .nav-right {
+    gap: var(--space-4) !important;
+  }
+}
+@media (max-width: 480px) {
+  .nav-brand-name {
+    display: none;
+  }
+  .nav-right {
+    margin-left: var(--space-4);
+  }
+  .nav-link {
+    font-size: 0.75rem !important;
+    letter-spacing: 0.1em !important;
   }
 }
 

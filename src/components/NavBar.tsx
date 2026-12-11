@@ -109,6 +109,7 @@ export function NavBar({
         >
           <Globe size={36} graticule={false} whirl={false} detail="outline" />
           <span
+            className="nav-brand-name"
             style={{
               fontFamily: "var(--font-mono)",
               fontSize: "var(--nav-brand-size)",
@@ -122,6 +123,7 @@ export function NavBar({
         </a>
 
         <div
+          className="nav-right"
           style={{
             display: "flex",
             alignItems: "center",
@@ -133,7 +135,6 @@ export function NavBar({
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "var(--space-6)",
               listStyle: "none",
               margin: 0,
               padding: 0,
