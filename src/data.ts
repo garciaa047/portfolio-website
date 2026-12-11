@@ -55,8 +55,6 @@ export interface Project {
   /** One sentence under the title on the Projects page. The numbers
       sit in `metrics`, so this says only what the project is. */
   pitch: string;
-  /** What the live figure is, beside the number: "real footage". */
-  kind: string;
   /** The results worth reading first, three at most. */
   metrics: ProjectMetric[];
   /** How it works, three notes at most. */
@@ -86,7 +84,6 @@ export const projects: Project[] = [
     penMark: "96 to 100% success",
     pitch:
       "A Franka Panda arm in MuJoCo learns to pick up a cube and place it at a goal, from a sparse reward alone. No demonstrations, no reward shaping.",
-    kind: "real footage",
     metrics: [
       { value: "96–100%", label: "success over 150 randomized episodes" },
       { value: "4×", label: "faster than the step limit" },
@@ -131,7 +128,6 @@ export const projects: Project[] = [
     penMark: "96% test accuracy",
     pitch:
       "A feedforward network written in raw NumPy, backpropagation by hand, that recognizes five classes of doodle. The trained weights run here, in your browser.",
-    kind: "live demo",
     metrics: [
       { value: "96%", label: "test accuracy on 3,000 held-out drawings" },
       { value: "<2 pts", label: "gap between train and validation" },
@@ -167,7 +163,6 @@ export const projects: Project[] = [
       "An LLM assistant that redeems Avion points from plain English. A multi-agent pipeline routes each request to travel, merchandise, or tech subagents. 2nd of 22 teams at the TechPowHer Hackathon.",
     pitch:
       "An LLM assistant that redeems Avion points from plain English, built in a weekend at the TechPowHer Hackathon.",
-    kind: "hackathon",
     metrics: [
       { value: "2nd", label: "of 22 teams, 178 participants" },
       { value: "3", label: "subagents: travel, merchandise, tech" },

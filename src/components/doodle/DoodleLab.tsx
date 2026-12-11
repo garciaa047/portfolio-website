@@ -97,8 +97,8 @@ export function DoodleLab({ theme }: { theme: "light" | "dark" }) {
     return (
       <Panel caption="The live classifier failed to load">
         <p style={{ color: "var(--text-soft)", padding: "var(--space-5)" }}>
-          The trained weights couldn't be fetched ({error}). The network
-          just can't perform today.
+          The trained weights couldn't be fetched ({error}). Try reloading
+          the page.
         </p>
       </Panel>
     );

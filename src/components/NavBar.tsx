@@ -7,7 +7,7 @@ export interface NavItem {
 }
 
 export interface NavBarProps {
-  brand?: string;
+  brand: string;
   items?: NavItem[];
   theme: "light" | "dark";
   onToggleTheme: () => void;
@@ -23,7 +23,7 @@ export interface NavBarProps {
  * Its height is --nav-h (app.css), which every page clears at its top.
  */
 export function NavBar({
-  brand = "Anthony Rizzo",
+  brand,
   items = [],
   theme,
   onToggleTheme,
