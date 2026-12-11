@@ -225,18 +225,17 @@ export const skills: SkillCategory[] = [
   },
 ];
 
-/** One résumé bullet: the bold lead, then the rest of the line. */
+/** One résumé bullet. `bold` is the phrase the résumé sets in bold;
+    it must appear word for word in `text`. */
 export interface ExperienceBullet {
-  lead?: string;
   text: string;
+  bold?: string;
 }
 
 export interface ExperienceItem {
   period: string;
   role: string;
   org: string;
-  /** The résumé's unbulleted italic line above the bullets, if any. */
-  intro?: string;
   bullets: ExperienceBullet[];
   /** The tools the role used, as tags on the Experience page. Taken
       from the bullets, so they name nothing the résumé doesn't. */
@@ -261,52 +260,40 @@ export const experience: ExperienceItem[] = [
     org: "RBC Borealis",
     bullets: [
       {
-        lead: "Will build a RAG platform",
-        text: "for LLM Q&A on policies (FastAPI, React, PGVector) via web UI and MCP server.",
+        text: "Joining the RAG platform team, building LLM Q&A on internal policies (FastAPI, React, PGVector, MCP).",
       },
     ],
-    stack: ["FastAPI", "React", "PGVector", "RAG", "MCP"],
+    stack: ["FastAPI", "React", "PGVector", "MCP"],
   },
   {
     period: "May 2026 to Dec 2026",
     role: "Software Developer Intern",
     org: "Royal Bank of Canada (RBC)",
-    intro:
-      "Mortgage pre-approval platform (Angular, Spring Boot, SQL): ~10,000 pre-approvals/month, $50M+ generated.",
     bullets: [
       {
-        lead: "Co-developed a mortgage switch pre-approval flow reaching 4M+ visitors,",
-        text: "from build to production support.",
+        text: "Built a full-stack mortgage switch pre-approval flow (Angular, Spring Boot REST APIs, OpenAPI, Camunda) reaching 4M+ visitors, on a platform processing ~10,000 pre-approvals/month ($50M+).",
+        bold: "4M+ visitors",
       },
       {
-        lead: "Replaced 2-3 hours of manual design review per pass",
-        text: "with a Playwright PoC that diffs ~20 UAT pages pixel by pixel against designs; wrote its documentation, adopted by designers.",
+        text: "Co-built an LLM PR review workflow enforcing repo-specific conventions, adopted by 30+ developers.",
+        bold: "adopted by 30+ developers",
       },
       {
-        lead: "Enabled real-time production error monitoring",
-        text: "with a Splunk dashboard showing errors by name and count.",
+        text: "Automated visual regression tests in Playwright for ~20 UAT pages, replacing 2–3 hours of manual review.",
+        bold: "2–3 hours of manual review",
       },
       {
-        lead: "Shipped 50+ full stack tickets",
-        text: "(Angular, Spring Boot, SQL) with Jest unit tests and GitHub Actions CI/CD.",
-      },
-      {
-        lead: "Resolved 15+ critical P1/P2 security vulnerabilities",
-        text: "across 10+ repos flagged by Snyk, SonarQube, DAST, and LLM scans, fixing dependencies, auth, and input validation within SLA to keep releases unblocked.",
-      },
-      {
-        lead: "Performed code reviews on teammates' and AI-generated code",
-        text: "for correctness and design, using GitHub Copilot, Claude Code, Devin, and an AI PR analyzer workflow.",
+        text: "Remediated 15+ P1/P2 vulnerabilities across 10+ repos within SLA, unblocking releases, and built a Splunk dashboard tracking real-time production errors by name and count.",
+        bold: "15+ P1/P2 vulnerabilities",
       },
     ],
     stack: [
       "Angular",
       "Spring Boot",
-      "SQL",
-      "Jest",
+      "OpenAPI",
+      "Camunda",
       "Playwright",
       "Splunk",
-      "GitHub Actions",
     ],
     current: true,
   },
@@ -316,12 +303,12 @@ export const experience: ExperienceItem[] = [
     org: "Bimen Business Consultants",
     bullets: [
       {
-        lead: "Cut a client's staff hours ~75% and eliminated manual entry errors",
-        text: "by co-building a React/Node.js warehouse tool that replaced their Excel inventory and legacy order system.",
+        text: "Migrated a client's Excel inventory and legacy order system to a full stack React/Node.js warehouse tool, cutting inventory work ~75% and eliminating manual entry errors.",
+        bold: "cutting inventory work ~75%",
       },
       {
-        lead: "Saved ~10 hours/week",
-        text: "by automating the filing of 500+ legal documents daily with PowerShell and error alerts.",
+        text: "Saved ~10 hours/week by automating the filing of 500+ legal documents daily with PowerShell.",
+        bold: "Saved ~10 hours/week",
       },
     ],
     stack: ["React", "Node.js", "PowerShell"],

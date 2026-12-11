@@ -766,10 +766,6 @@
   flex-direction: column;
   gap: var(--space-1);
 }
-.exp-intro {
-  margin: 0;
-  font-style: italic;
-}
 .exp-bullets {
   margin: 0;
   padding-left: 1.1em;
