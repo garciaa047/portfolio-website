@@ -1,21 +1,19 @@
 import React from "react";
-import { CornerMarks } from "../components/Decor";
 import { LinkArrow } from "../components/LinkArrow";
 import { Page } from "../components/Page";
-import { Tag } from "../components/Tag";
 import { DoodleLab } from "../components/doodle/DoodleLab";
 import { ReplayTheater } from "../components/pandaplace/ReplayTheater";
 import { projects, type Project } from "../data";
 
 /**
- * ProjectsPage: every project as one card, reached from the nav at
+ * ProjectsPage: every project in turn, reached from the nav at
  * #/projects. #/projects/<slug> (the front page's "Details") opens the
  * page at that card.
  *
- * Each card leads with the real thing, running: the trained policy on
- * MuJoCo footage, the classifier ready to be drawn on. Beside it, the
- * numbers worth reading first and three short notes on how it works.
- * Styles are in app.css (.proj-*).
+ * One project per row, divided by hairlines. Where there is a live
+ * figure it leads: the trained policy on MuJoCo footage, the classifier
+ * ready to be drawn on. Beside it the numbers worth reading first and a
+ * few short notes on how it works. Styles are in app.css (.proj-*).
  */
 export function ProjectsPage({
   focus,
@@ -42,14 +40,13 @@ export function ProjectsPage({
       title="Projects"
       lede="Things I've built. The first two run live in your browser."
     >
-
-        <ol className="proj-list">
-          {projects.map((p) => (
-            <li key={p.slug}>
-              <ProjectCard project={p} theme={theme} />
-            </li>
-          ))}
-        </ol>
+      <ol className="proj-list">
+        {projects.map((p) => (
+          <li key={p.slug}>
+            <ProjectCard project={p} theme={theme} />
+          </li>
+        ))}
+      </ol>
     </Page>
   );
 }
@@ -79,15 +76,7 @@ function ProjectCard({
       id={`project-${project.slug}`}
       className={`proj-card${figure ? "" : " no-figure"}`}
     >
-      <CornerMarks opacity={0.3} />
-
       <header className="proj-head">
-        <div className="proj-kicker">
-          <span className="mono-label">
-            No. {project.index} · {project.kind}
-          </span>
-          {project.status && <Status>{project.status}</Status>}
-        </div>
         <h2>{project.title}</h2>
         <p className="proj-pitch">{project.pitch}</p>
       </header>
@@ -104,22 +93,15 @@ function ProjectCard({
           ))}
         </dl>
 
-        <ol className="proj-notes">
-          {project.notes.map((n) => (
-            <li key={n.title}>
-              <span className="mono-label">{n.title}</span>
-              <p>{n.text}</p>
-            </li>
-          ))}
-        </ol>
+        {project.notes.map((n) => (
+          <p key={n.title} className="proj-note">
+            <strong>{n.title}.</strong> {n.text}
+          </p>
+        ))}
       </div>
 
       <footer className="proj-foot">
-        <div className="proj-tags" aria-label="Stack">
-          {project.tags.map((t) => (
-            <Tag key={t}>{t}</Tag>
-          ))}
-        </div>
+        <p className="proj-tags">{project.tags.join(" · ")}</p>
         <div className="proj-links">
           {project.live && (
             <LinkArrow
@@ -144,15 +126,5 @@ function ProjectCard({
         </div>
       </footer>
     </article>
-  );
-}
-
-/** A living status: red pulse dot and a red-ink label. */
-function Status({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="proj-status">
-      <span className="pulse-dot" />
-      {children}
-    </span>
   );
 }

@@ -1014,73 +1014,57 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Projects page (ProjectsPage.tsx): one card per project. The live
-   figure leads; the numbers and how it works sit beside it. */
+/* Projects page (ProjectsPage.tsx): one project per row, divided by
+   hairlines. The live figure leads; the numbers and how it works sit
+   beside it. */
 
 .proj-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
 }
 
 .proj-card {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   grid-template-areas:
     "head   head"
     "figure facts"
     "foot   foot";
-  gap: var(--space-6) var(--space-7);
-  padding: var(--space-7);
-  background: var(--surface-raised);
-  border: var(--border-hair);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  gap: var(--space-5) var(--space-7);
+  padding: var(--space-8) 0;
+  border-top: var(--border-hair);
   scroll-margin-top: calc(var(--nav-h) + var(--space-5));
-  transition:
-    var(--t-colors),
-    box-shadow var(--dur-base) var(--ease-out);
 }
-/* No live figure: the facts take the card's full width. */
+/* No live figure: the facts take the full width, at reading measure. */
 .proj-card.no-figure {
   grid-template-areas:
     "head  head"
     "facts facts"
     "foot  foot";
 }
-.proj-card:hover {
-  box-shadow: var(--shadow-paper);
+.proj-card.no-figure .proj-facts {
+  max-width: var(--measure);
 }
 
 .proj-head {
   grid-area: head;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-}
-.proj-kicker {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 .proj-head h2 {
-  font-size: var(--text-3xl);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-tight);
   margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--text-strong);
 }
 .proj-pitch {
   max-width: var(--measure);
   margin: 0;
-  font-size: var(--text-lg);
   line-height: var(--leading-normal);
-  color: var(--text-body);
+  color: var(--text-soft);
 }
 
 /* The live figure, on a sunken plate. */
@@ -1137,70 +1121,48 @@
   width: 100%;
 }
 
-/* The numbers, then how it works. The first figure is the headline
-   result, so it takes the red ink. */
+/* The numbers in one plain row, then the notes as short paragraphs. */
 .proj-facts {
   grid-area: facts;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-4);
   min-width: 0;
 }
 .proj-metrics {
-  margin: 0;
+  margin: 0 0 var(--space-2);
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
 }
 .proj-metrics > div {
   display: flex;
   flex-direction: column-reverse;
   gap: var(--space-1);
-  padding: var(--space-3) 0;
-  border-top: var(--border-hair);
-}
-.proj-metrics > div:first-child {
-  padding-top: 0;
-  border-top: 0;
+  flex: 1 1 8rem;
 }
 .proj-metrics dd {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
   font-weight: var(--weight-medium);
   line-height: 1;
-  letter-spacing: var(--tracking-display);
   color: var(--text-strong);
   font-variant-numeric: lining-nums tabular-nums;
 }
-.proj-metrics > div:first-child dd {
-  color: var(--annotation);
-}
 .proj-metrics dt {
-  font-family: var(--font-mono);
-  font-size: var(--label-sm);
-  letter-spacing: var(--tracking-mono);
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
   color: var(--text-muted);
 }
-
-.proj-notes {
-  list-style: none;
-  margin: 0;
-  padding: var(--space-5) 0 0;
-  border-top: var(--border-hair);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-.proj-notes li {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-.proj-notes p {
+.proj-note {
   margin: 0;
   color: var(--text-body);
   line-height: var(--leading-normal);
+}
+.proj-note strong {
+  font-weight: var(--weight-semibold, 600);
+  color: var(--text-strong);
 }
 
 .proj-foot {
@@ -1208,15 +1170,15 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  gap: var(--space-4) var(--space-6);
-  padding-top: var(--space-4);
-  border-top: var(--border-hair);
+  align-items: baseline;
+  gap: var(--space-3) var(--space-6);
 }
 .proj-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-muted);
 }
 .proj-links {
   display: flex;
@@ -1240,8 +1202,7 @@
   white-space: nowrap;
 }
 
-/* Narrower: the figure takes the full width, and the numbers run in a
-   row beneath it. */
+/* Narrower: the figure takes the full width, the facts beneath it. */
 @media (max-width: 1020px) {
   .proj-card {
     grid-template-columns: minmax(0, 1fr);
@@ -1256,25 +1217,6 @@
       "head"
       "facts"
       "foot";
-  }
-  .proj-metrics {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: var(--space-4) var(--space-6);
-  }
-  .proj-metrics > div {
-    flex: 1 1 10rem;
-    padding: 0;
-    border-top: 0;
-  }
-}
-@media (max-width: 700px) {
-  .proj-card {
-    padding: var(--space-5);
-    gap: var(--space-5);
-  }
-  .proj-head h2 {
-    font-size: var(--text-2xl);
   }
 }
 
