@@ -1,6 +1,6 @@
 import React from "react";
 import { ExperienceDetail } from "../components/ExperienceDetail";
-import { SectionHeader } from "../components/SectionHeader";
+import { Page } from "../components/Page";
 import { Tag } from "../components/Tag";
 import { experience, experienceId } from "../data";
 import { lengthLabel, thisMonth, toSpans } from "../lib/timeline";
@@ -35,15 +35,7 @@ export function ExperiencePage({ focus }: { focus?: string }) {
   }, [focus]);
 
   return (
-    <div style={{ position: "relative", zIndex: 1 }}>
-      <main
-        style={{
-          maxWidth: "var(--container)",
-          margin: "0 auto",
-          padding: "calc(var(--nav-h) + var(--space-9)) var(--gutter) var(--space-10)",
-        }}
-      >
-        <SectionHeader index="02" eyebrow="Where I've worked" title="Experience" />
+    <Page title="Experience" lede="Where I've worked so far, most recent first.">
 
         <ol className="xp-list">
           {roles.map(({ item, months, tense }) => {
@@ -80,7 +72,6 @@ export function ExperiencePage({ focus }: { focus?: string }) {
             );
           })}
         </ol>
-      </main>
-    </div>
+    </Page>
   );
 }

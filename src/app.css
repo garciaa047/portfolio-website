@@ -319,32 +319,6 @@
   user-select: none;
 }
 
-/* Plate numeral: a huge outlined figure number behind section
-   headers, like the plate numbers in an old atlas. */
-.plate-num {
-  position: absolute;
-  right: 0;
-  /* Pushed clear of the eyebrow's hairline rule. A rem, not an em: the
-     rule sits at a fixed offset from the header top, while the numeral's
-     own em scales with the clamp; an em offset would drift out of true
-     at the ends of the range. */
-  top: 1.4rem;
-  z-index: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(5rem, 11vw, 9rem);
-  font-weight: var(--weight-regular);
-  line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--graphite-14);
-  pointer-events: none;
-  user-select: none;
-}
-@supports not (-webkit-text-stroke: 1px black) {
-  .plate-num {
-    color: var(--graphite-08);
-  }
-}
-
 /* Reading-progress rule: red ink filling the top of the page. */
 .progress-rule {
   position: absolute;
@@ -1375,9 +1349,6 @@
     --text-4xl: 2.5rem;
     --text-3xl: 2rem;
   }
-  .plate-num {
-    display: none;
-  }
 }
 
 @media (max-width: 700px) {
@@ -1398,4 +1369,45 @@
     --surface-raised: #fff;
     --surface-sunken: #fff;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Inner pages (Page.tsx): a plain title and one sentence, the content,
+   and the front page's footer pinned to the bottom of a short page.   */
+
+.page-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + var(--space-9)) var(--gutter) var(--space-10);
+}
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+}
+.page-head h1 {
+  margin: 0;
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+  color: var(--text-strong);
+}
+.page-head p {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  color: var(--text-soft);
 }

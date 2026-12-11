@@ -1,5 +1,6 @@
 import React from "react";
 import { Button } from "../components/Button";
+import { Colophon } from "../components/Colophon";
 import { CornerMarks } from "../components/Decor";
 import { EmailLink } from "../components/EmailLink";
 import { ExperienceDetail } from "../components/ExperienceDetail";
@@ -423,22 +424,5 @@ function ExperienceList() {
         })}
       </div>
     </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Colophon: the footer, cut to a single line.                         */
-
-function Colophon() {
-  return (
-    <footer className="colophon">
-      <span className="mono-label">
-        © {new Date().getFullYear()} {profile.name}
-      </span>
-      <span className="mono-label">
-        Set in EB Garamond and Space Mono · Annotated in red ink
-      </span>
-      <span className="mono-label">{profile.location}</span>
-    </footer>
   );
 }

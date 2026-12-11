@@ -1,7 +1,7 @@
 import React from "react";
 import { CornerMarks } from "../components/Decor";
 import { LinkArrow } from "../components/LinkArrow";
-import { SectionHeader } from "../components/SectionHeader";
+import { Page } from "../components/Page";
 import { Tag } from "../components/Tag";
 import { DoodleLab } from "../components/doodle/DoodleLab";
 import { ReplayTheater } from "../components/pandaplace/ReplayTheater";
@@ -38,15 +38,10 @@ export function ProjectsPage({
   }, [focus]);
 
   return (
-    <div style={{ position: "relative", zIndex: 1 }}>
-      <main
-        style={{
-          maxWidth: "var(--container)",
-          margin: "0 auto",
-          padding: "calc(var(--nav-h) + var(--space-9)) var(--gutter) var(--space-10)",
-        }}
-      >
-        <SectionHeader index="01" eyebrow="The catalog" title="Projects" />
+    <Page
+      title="Projects"
+      lede="Things I've built. The first two run live in your browser."
+    >
 
         <ol className="proj-list">
           {projects.map((p) => (
@@ -55,8 +50,7 @@ export function ProjectsPage({
             </li>
           ))}
         </ol>
-      </main>
-    </div>
+    </Page>
   );
 }
 

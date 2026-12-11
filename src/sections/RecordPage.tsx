@@ -1,5 +1,5 @@
 import React from "react";
-import { SectionHeader } from "../components/SectionHeader";
+import { Page } from "../components/Page";
 import { Tag } from "../components/Tag";
 import { CornerMarks } from "../components/Decor";
 import { Reveal, fxDelay } from "../components/Reveal";
@@ -19,19 +19,7 @@ export function RecordPage() {
   }, []);
 
   return (
-    <div style={{ position: "relative", zIndex: 1 }}>
-      <main
-        style={{
-          maxWidth: "var(--container)",
-          margin: "0 auto",
-          padding: "calc(var(--nav-h) + var(--space-9)) var(--gutter) var(--space-10)",
-        }}
-      >
-        <SectionHeader
-          index="03"
-          eyebrow="On the record"
-          title="Achievements & skills"
-        />
+    <Page title="Achievements & skills">
 
         <Reveal
           className="about-grid"
@@ -178,8 +166,7 @@ export function RecordPage() {
             ))}
           </div>
         </Reveal>
-      </main>
-    </div>
+    </Page>
   );
 }
 
