@@ -916,11 +916,14 @@
    carry education and skills beneath. */
 
 .xp-list,
+.xp-section {
+  max-width: 920px;
+}
+.xp-list,
 .xp-skills {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-width: 920px;
 }
 .xp-entry {
   display: grid;
@@ -943,7 +946,7 @@
   font-size: var(--label-sm);
   letter-spacing: var(--tracking-mono);
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-soft);
 }
 .xp-tense {
   display: inline-flex;
@@ -1131,20 +1134,21 @@
 }
 .proj-metrics {
   margin: 0 0 var(--space-2);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-6);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-4) var(--space-5);
 }
 .proj-metrics > div {
   display: flex;
   flex-direction: column-reverse;
-  gap: var(--space-1);
-  flex: 1 1 8rem;
+  justify-content: flex-end;
+  gap: var(--space-2);
 }
 .proj-metrics dd {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
+  white-space: nowrap;
   font-weight: var(--weight-medium);
   line-height: 1;
   color: var(--text-strong);
