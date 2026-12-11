@@ -15,7 +15,13 @@ export const profile = {
   /* The address lives in lib/email.ts, assembled at runtime so it never
      appears in the markup. */
   github: "https://github.com/garciaa047",
-  links: [{ label: "GitHub", href: "https://github.com/garciaa047" }],
+  links: [
+    { label: "GitHub", href: "https://github.com/garciaa047" },
+    {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/in/anthonygarcia47/",
+    },
+  ],
 };
 
 export const nav = [
@@ -160,7 +166,7 @@ export const projects: Project[] = [
 // Taken from the resume (public/resume.pdf).
 export const achievements: string[] = [
   "2nd place overall at the TechPowHer Hackathon, July 2026, out of 22 teams and 178 participants.",
-  "Academic Excellence Renewable Scholarship: $3,000 a year for three years, renewed on a 4.15+ GPA.",
+  "Academic Excellence Renewable Scholarship ($9,000 total), renewed annually for maintaining a 4.15+ GPA.",
   "cGPA 4.19 / 4.33 in the B.Sc. Computer Science at Toronto Metropolitan University.",
   "96 to 100% success on sparse-reward pick-and-place with SAC, HER, and a six-stage curriculum.",
   "96% test accuracy from a neural network built from scratch in NumPy.",
@@ -178,50 +184,49 @@ export const skills: SkillCategory[] = [
   {
     title: "Languages",
     callNo: "QA 76.7",
-    skills: ["Java", "Python", "TypeScript", "JavaScript", "SQL"],
+    skills: [
+      "Java",
+      "Python",
+      "TypeScript",
+      "JavaScript",
+      "SQL (PostgreSQL, PGVector)",
+      "C++",
+    ],
   },
   {
-    title: "Frameworks",
+    title: "Frameworks & Libraries",
     callNo: "QA 76.76",
     skills: [
-      "Spring Boot",
-      "Angular",
-      "MuJoCo",
-      "Gymnasium",
-      "Stable-Baselines3",
       "PyTorch",
+      "JAX/Flax",
       "NumPy",
       "Pandas",
-      "Pillow",
-      "Tkinter",
+      "FastAPI",
+      "Spring Boot",
+      "Angular",
+      "React",
+      "Node.js",
     ],
   },
   {
-    title: "Tools & Concepts",
-    callNo: "Q 325.6",
+    title: "Tools",
+    callNo: "QA 76.9",
     skills: [
-      "Reinforcement Learning",
-      "Machine Learning",
-      "Imitation Learning (behavior cloning)",
-      "Neural Networks",
-      "Research",
       "Git",
-      "REST APIs",
-      "Agile/Scrum",
-      "Data Structures & Algorithms",
-      "OOP",
+      "GitHub Actions",
+      "Docker",
+      "AWS",
+      "Splunk",
+      "Playwright",
+      "Jest",
+      "Snyk",
+      "SonarQube",
     ],
   },
   {
-    title: "Coursework",
-    callNo: "QA 76",
-    skills: [
-      "Data Structures",
-      "Algorithms",
-      "Databases",
-      "Operating Systems",
-      "Computer Security",
-    ],
+    title: "AI-Assisted Development",
+    callNo: "Q 325.6",
+    skills: ["Claude Code", "Devin", "GitHub Copilot"],
   },
 ];
 
