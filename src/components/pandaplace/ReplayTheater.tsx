@@ -2,10 +2,14 @@ import React from "react";
 import { ClipPlayer, ClipsFile, fetchClips } from "./ClipPlayer";
 
 const SUITE_LABELS: Record<string, string> = {
-  fixed: "Fixed",
-  random_goal: "Random goal",
   random_goal_object: "Random goal + object",
+  random_goal: "Random goal",
+  fixed: "Fixed",
 };
+
+/** The hardest suite first: everything randomized. The easier ones
+    follow in the tabs. */
+const SUITE_ORDER = Object.keys(SUITE_LABELS);
 
 /**
  * ReplayTheater: real MuJoCo footage of the trained SAC+HER policy. Suite
@@ -15,7 +19,7 @@ const SUITE_LABELS: Record<string, string> = {
 export function ReplayTheater({ size = 480 }: { size?: number }) {
   const [data, setData] = React.useState<ClipsFile | null>(null);
   const [error, setError] = React.useState(false);
-  const [suite, setSuite] = React.useState("fixed");
+  const [suite, setSuite] = React.useState(SUITE_ORDER[0]);
   const [ep, setEp] = React.useState(0);
 
   React.useEffect(() => {
@@ -29,9 +33,11 @@ export function ReplayTheater({ size = 480 }: { size?: number }) {
   const clip = episodes[ep % episodes.length];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--space-3)" }}>
+    <div style={{ width: "100%", maxWidth: size, display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--space-3)" }}>
       <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", justifyContent: "center" }}>
-        {Object.keys(data.theater).map((name) => (
+        {Object.keys(data.theater)
+          .sort((a, b) => rank(a) - rank(b))
+          .map((name) => (
           <TabButton
             key={name}
             active={name === suite}
@@ -80,6 +86,11 @@ export function ReplayTheater({ size = 480 }: { size?: number }) {
       </div>
     </div>
   );
+}
+
+function rank(suite: string) {
+  const i = SUITE_ORDER.indexOf(suite);
+  return i < 0 ? SUITE_ORDER.length : i;
 }
 
 export function TabButton({
