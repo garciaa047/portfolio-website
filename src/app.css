@@ -1178,11 +1178,11 @@
   color: var(--text-soft);
 }
 
-/* The numbers, in a ruled strip. */
+/* The numbers. No rules around them: hairlines on this page only ever
+   divide one project from the next. */
 .proj-metrics {
   margin: 0;
-  padding: var(--space-3) 0;
-  border-block: var(--border-hair);
+  padding: var(--space-2) 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
   gap: var(--space-3) var(--space-5);
@@ -1244,8 +1244,7 @@
 
 /* How it works, folded until asked for. */
 .proj-more {
-  border-top: var(--border-hair);
-  padding-top: var(--space-3);
+  padding-top: var(--space-1);
 }
 .proj-more summary {
   cursor: pointer;
