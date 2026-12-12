@@ -5,6 +5,7 @@ import { CornerMarks } from "../components/Decor";
 import { EmailLink } from "../components/EmailLink";
 import { ExperienceDetail } from "../components/ExperienceDetail";
 import { LinkArrow } from "../components/LinkArrow";
+import { Status } from "../components/Status";
 import { penned } from "../components/Pen";
 import { TypeLabel, TypesetTitle } from "../components/Typeset";
 import { PandaReel } from "../components/exhibits/PandaReel";
@@ -330,16 +331,6 @@ function DoodleExhibit({
   );
 }
 
-/** A living status: red pulse dot and a red-ink label. Styled in
-    app.css, shared with the Projects page. */
-function Status({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="proj-status">
-      <span className="pulse-dot" />
-      {children}
-    </span>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* Experience: one row per post, newest first. Each row is a button
