@@ -216,7 +216,7 @@ function Figure({
           columns={[
             {
               step: "ask",
-              nodes: [{ label: "Member", sub: "plain English" }],
+              nodes: [{ label: "User", sub: "plain English" }],
             },
             {
               step: "route",
