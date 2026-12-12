@@ -19,8 +19,8 @@ const BC_PPO: [number, number][] = [
   [440, 19.3], [460, 19.6], [480, 19.8], [500, 20.4],
 ];
 
-const H = 280;
-const PAD = { top: 16, right: 64, bottom: 30, left: 30 };
+const H = 300;
+const PAD = { top: 26, right: 66, bottom: 46, left: 38 };
 const Y_MIN = -2;
 const Y_MAX = 22;
 const X_MAX = 500;
@@ -88,25 +88,45 @@ export function FlappyChart() {
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
       >
+        {/* Faint gridlines first, so the data and axes sit on top. */}
+        {Y_TICKS.map((v) => (
+          <line
+            key={v}
+            className={v === 0 ? "fchart-base" : "fchart-grid"}
+            x1={PAD.left}
+            x2={W - PAD.right}
+            y1={sy(v)}
+            y2={sy(v)}
+          />
+        ))}
+
+        {/* The axes: solid, with tick marks. */}
+        <line className="fchart-axis-line" x1={PAD.left} x2={PAD.left} y1={PAD.top} y2={H - PAD.bottom} />
+        <line className="fchart-axis-line" x1={PAD.left} x2={W - PAD.right} y1={H - PAD.bottom} y2={H - PAD.bottom} />
         {Y_TICKS.map((v) => (
           <g key={v}>
-            <line
-              className={v === 0 ? "fchart-base" : "fchart-grid"}
-              x1={PAD.left}
-              x2={W - PAD.right}
-              y1={sy(v)}
-              y2={sy(v)}
-            />
-            <text className="fchart-tick" x={PAD.left - 6} y={sy(v)} textAnchor="end" dominantBaseline="middle">
+            <line className="fchart-tick-mark" x1={PAD.left - 5} x2={PAD.left} y1={sy(v)} y2={sy(v)} />
+            <text className="fchart-tick" x={PAD.left - 9} y={sy(v)} textAnchor="end" dominantBaseline="middle">
               {v}
             </text>
           </g>
         ))}
         {xTicks.map((k) => (
-          <text key={k} className="fchart-tick" x={sx(k)} y={H - PAD.bottom + 16} textAnchor="middle">
-            {fmtSteps(k)}
-          </text>
+          <g key={k}>
+            <line className="fchart-tick-mark" x1={sx(k)} x2={sx(k)} y1={H - PAD.bottom} y2={H - PAD.bottom + 5} />
+            <text className="fchart-tick" x={sx(k)} y={H - PAD.bottom + 19} textAnchor="middle">
+              {fmtSteps(k)}
+            </text>
+          </g>
         ))}
+
+        {/* Axis titles: reward over the y-axis, steps under the x-axis. */}
+        <text className="fchart-title" x={PAD.left - 9} y={PAD.top - 12}>
+          Mean reward
+        </text>
+        <text className="fchart-title" x={(PAD.left + W - PAD.right) / 2} y={H - 6} textAnchor="middle">
+          Training steps
+        </text>
 
         <path className="fchart-line is-ppo" d={path(PPO)} />
         <path className="fchart-line is-bc" d={path(BC_PPO)} />
@@ -149,7 +169,6 @@ export function FlappyChart() {
         </div>
       )}
 
-      <p className="fchart-axis">Mean reward · training steps</p>
     </div>
   );
 }
