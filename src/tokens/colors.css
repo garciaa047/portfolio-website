@@ -34,7 +34,9 @@
   --text-strong: var(--ink-900);
   --text-body: var(--ink-700);
   --text-soft: var(--ink-500);
-  --text-muted: var(--ink-300);
+  /* Labels and captions: ink-400, not ink-300, so small mono text
+     clears 4.5:1 on every surface. */
+  --text-muted: var(--ink-400);
   --text-faint: var(--ink-200);
   --text-on-inverse: var(--paper-50);
 
@@ -63,9 +65,11 @@
   --surface-inverse: #f1ece0;
 
   --text-strong: #f3eee2;
-  --text-body: #d8d2c4;
-  --text-soft: #aaa491;
-  --text-muted: #837d6e;
+  /* Lifted so grey text holds up on charcoal: muted clears 7:1,
+     soft 8.5:1. */
+  --text-body: #e2dccf;
+  --text-soft: #c4bead;
+  --text-muted: #aaa491;
   --text-faint: #5d584c;
   --text-on-inverse: #1a1813;
 
