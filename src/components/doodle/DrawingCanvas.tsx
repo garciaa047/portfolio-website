@@ -36,6 +36,7 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
     sampleName,
     size = "min(300px, 72vw)",
     compact = false,
+    sampleLabel = true,
   }: {
     theme: "light" | "dark";
     /** Called (throttled upstream) with the model-facing canvas. */
@@ -49,6 +50,9 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
     sampleName?: string;
     /** CSS width of the drawing surface; it stays square. */
     size?: string;
+    /** Set false to drop the line under a sample ("sample: clock…"),
+        where the tray's controls already say what is happening. */
+    sampleLabel?: boolean;
     /** Front-page size: the controls sit inside the tray, not below it. */
     compact?: boolean;
   },
@@ -361,7 +365,7 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
             draw here
           </span>
         )}
-        {ghostState !== "off" && (
+        {sampleLabel && ghostState !== "off" && (
           <span
             aria-hidden="true"
             style={{
