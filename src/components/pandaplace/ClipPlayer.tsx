@@ -1,4 +1,3 @@
-import React from "react";
 import { fetchJson } from "./replay";
 
 /** clips.json manifest: real MuJoCo footage rendered by scripts/export_clips.py. */
@@ -17,8 +16,7 @@ export interface ClipsFile {
 export const fetchClips = () => fetchJson<ClipsFile>("clips");
 
 /**
- * ClipPlayer: real MuJoCo footage of the trained policy, desaturated to sit
- * inside the monochrome page. Hover or touch brings the colour back.
+ * ClipPlayer: real MuJoCo footage of the trained policy, in full colour.
  * `onEnded` fires so the parent can advance to the next episode.
  */
 export function ClipPlayer({
@@ -33,28 +31,39 @@ export function ClipPlayer({
   loop?: boolean;
   onEnded?: () => void;
 }) {
-  const [hover, setHover] = React.useState(false);
-
+  // The frame holds the size, not the video: a new clip mounts a fresh
+  // <video> with no size of its own until its metadata loads, which used
+  // to shrink the box for a moment on every switch.
   return (
-    <video
-      key={clip.file}
-      src={`${import.meta.env.BASE_URL}pandaplace/clips/${clip.file}`}
-      autoPlay
-      loop={loop}
-      muted
-      playsInline
-      onEnded={onEnded}
-      onPointerEnter={() => setHover(true)}
-      onPointerLeave={() => setHover(false)}
+    <div
       style={{
-        display: "block",
-        width: typeof width === "number" ? `min(${width}px, 100%)` : width,
+        position: "relative",
+        width: typeof width === "number" ? "100%" : width,
+        maxWidth: typeof width === "number" ? `${width}px` : undefined,
         aspectRatio: "4 / 3",
         borderRadius: "var(--radius-sm)",
         border: "var(--border-hair)",
-        filter: hover ? "none" : "grayscale(0.75) contrast(1.03)",
-        transition: "filter 0.35s ease",
+        overflow: "hidden",
+        background: "var(--field-shade)",
       }}
-    />
+    >
+      <video
+        key={clip.file}
+        src={`${import.meta.env.BASE_URL}pandaplace/clips/${clip.file}`}
+        autoPlay
+        loop={loop}
+        muted
+        playsInline
+        onEnded={onEnded}
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "block",
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+        }}
+      />
+    </div>
   );
 }
