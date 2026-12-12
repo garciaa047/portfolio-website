@@ -46,6 +46,12 @@ export interface Project {
   /** The card's anchor on the Projects page: #/projects/<slug>. */
   slug: string;
   title: string;
+  /** The title cut to a name, for the Projects page's side rail. */
+  short: string;
+  /** The field, in a word or two, for the card's label. */
+  kind?: string;
+  /** When it was built. */
+  year?: string;
   summary: string;
   /** The summary cut to two sentences, for the front page's exhibits. */
   brief?: string;
@@ -70,6 +76,10 @@ export interface Project {
   /** A still baked at the light theme's colours needs a dark
       counterpart; the figure shows whichever matches the theme. */
   stillDark?: string;
+  /** A figure for a project with no live demo: a looping clip (an
+      animated image) with a still for reduced motion. Kept apart from
+      `still`, which puts a project on the front page. */
+  clip?: { src: string; still: string; alt: string; caption?: string };
 }
 
 export const projects: Project[] = [
@@ -77,6 +87,9 @@ export const projects: Project[] = [
     index: "01",
     slug: "pandaplace",
     title: "PandaPlaceRL: robotic pick-and-place",
+    short: "PandaPlaceRL",
+    kind: "Robotics · RL",
+    year: "2026",
     summary:
       "A Franka Panda arm in MuJoCo learns pick-and-place from a sparse reward. SAC with hindsight experience replay and a six-stage curriculum. 96 to 100% success over 150 randomized evaluation episodes, converging in about 1.5 hours on a CPU.",
     brief:
@@ -112,7 +125,6 @@ export const projects: Project[] = [
       "pytest",
     ],
     github: "https://github.com/garciaa047/PandaPlaceRL",
-    status: "Solved",
     still: "projects/pandaplace-still.webp",
     stillAlt:
       "The Panda arm in MuJoCo holding the cube at a goal above the table.",
@@ -121,6 +133,9 @@ export const projects: Project[] = [
     index: "02",
     slug: "doodle-classifier",
     title: "Doodle classifier, built from scratch",
+    short: "Doodle classifier",
+    kind: "Deep learning",
+    year: "2026",
     summary:
       "A feedforward network in raw NumPy, manual backpropagation included. 96% test accuracy on 3,000 held-out drawings, with a train/validation gap under 2 points. No frameworks.",
     brief:
@@ -159,6 +174,8 @@ export const projects: Project[] = [
     index: "03",
     slug: "avion-rewards",
     title: "Avion Rewards multi-agent recommender",
+    short: "Avion Rewards",
+    kind: "LLM agents · Hackathon",
     summary:
       "An LLM assistant that redeems Avion points from plain English. A multi-agent pipeline routes each request to travel, merchandise, or tech subagents. 2nd of 22 teams at the TechPowHer Hackathon.",
     pitch:
@@ -178,6 +195,75 @@ export const projects: Project[] = [
       },
     ],
     tags: ["React", "Node.js", "GPT-4o mini"],
+  },
+  {
+    index: "04",
+    slug: "flappy-bc-ppo",
+    title: "Flappy Bird: human demos vs. pure RL",
+    short: "Flappy Bird RL",
+    kind: "Imitation learning · RL",
+    year: "2026",
+    summary:
+      "Flappy Bird built from scratch in Pygame and wrapped as a Gymnasium environment, to test whether pretraining PPO on human play helps. Behavioral cloning reached a score of 20 in about half the timesteps, then collapsed near 800k steps; PPO alone stayed stable.",
+    pitch:
+      "Flappy Bird, built from scratch as a Gymnasium environment, to test whether pretraining PPO on my own gameplay makes it learn faster.",
+    metrics: [
+      { value: "~2×", label: "fewer steps to reach a score of 20" },
+      { value: "20", label: "human episodes of demonstration" },
+      { value: "~800k", label: "steps before the cloned start collapsed" },
+    ],
+    notes: [
+      {
+        title: "The setup",
+        text: "A Pygame clone with normalized observations and fixed timesteps. I played it and logged every transition, keeping only runs past 15 pipes.",
+      },
+      {
+        title: "The pipeline",
+        text: "Behavioral cloning trains the actor on those runs; PPO then takes over at a lower learning rate with a fresh critic. Both agents ran 1M steps in the same environment.",
+      },
+      {
+        title: "The result",
+        text: "The cloned start got there twice as fast, then fell apart late in training while PPO alone kept climbing. More and better demonstrations are the next test.",
+      },
+    ],
+    tags: ["Python", "Pygame", "Gymnasium", "Stable-Baselines3", "imitation"],
+    github: "https://github.com/garciaa047/flappy-bc-ppo",
+    clip: {
+      src: "projects/flappy.webp",
+      still: "projects/flappy-still.webp",
+      alt: "The trained agent playing Flappy Bird, past 60 pipes.",
+      caption: "The trained PPO agent.",
+    },
+  },
+  {
+    index: "05",
+    slug: "inference-gateway",
+    title: "Inference gateway",
+    short: "Inference gateway",
+    kind: "Systems · Go",
+    year: "2026",
+    status: "In progress",
+    summary:
+      "A Go gateway that load-balances inference requests across a pool of model workers, with fake workers, a load generator, and Prometheus and Grafana to watch it under load.",
+    pitch:
+      "A Go gateway that spreads inference requests across a pool of model workers, with the tools to load-test it and watch it under stress.",
+    metrics: [],
+    notes: [
+      {
+        title: "The balancer",
+        text: "Round-robin or least-connections, picked by flag. Least-connections scans from a rotating offset so ties spread evenly. Timeouts return 504, unreachable workers 502.",
+      },
+      {
+        title: "Under load",
+        text: "Fake workers with lognormal latency and a slow mode stand in for models. A load generator sends fixed, Poisson or ramping traffic and reports latency percentiles.",
+      },
+      {
+        title: "Watching it",
+        text: "Prometheus metrics per backend, a Grafana dashboard, all of it in Docker Compose. CI runs gofmt, vet and the tests under the race detector.",
+      },
+    ],
+    tags: ["Go", "Prometheus", "Grafana", "Docker", "GitHub Actions"],
+    github: "https://github.com/garciaa047/inference-gateway",
   },
 ];
 
