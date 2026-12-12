@@ -126,20 +126,34 @@ function Connector({
         ["--n" as string]: to.length,
       }}
     >
-      {to.map((n, i) => (
+      {to.map((n, i) => {
+        const k = (to.length - 1) / 2 - i;
+        // In a fan, packets leave the stem in turn, 0.7 s apart (the
+        // stem takes 0.4 s), so two are never on it at once. The middle
+        // lane runs straight through rather than idling at the spine.
+        const delay = fan ? i * 0.7 : i * 0.45 + column * 0.3;
+        const cls = [
+          "flow-lane",
+          n.slow && "is-slow",
+          fan && k === 0 && "is-straight",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        return (
         <div
           key={i}
-          className={`flow-lane${n.slow ? " is-slow" : ""}`}
+          className={cls}
           // How many lanes above or below the middle this one sits, so a
           // packet in a fan can start on the stem and run down the spine.
-          style={{ ["--k" as string]: (to.length - 1) / 2 - i }}
+          style={{ ["--k" as string]: k }}
         >
           <span
             className="flow-packet"
-            style={{ animationDelay: `${(i * 0.45 + column * 0.3).toFixed(2)}s` }}
+            style={{ animationDelay: `${delay.toFixed(2)}s` }}
           />
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

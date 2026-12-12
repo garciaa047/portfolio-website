@@ -1692,9 +1692,42 @@
     animation-duration: 2.2s;
     animation-timing-function: linear;
   }
-  .flow-lane.is-slow .flow-packet,
+  /* The middle lane has no spine to run: straight out, same pace. */
+  .flow-conn.is-fan .flow-lane.is-straight .flow-packet {
+    animation-name: flow-packet;
+  }
+  /* The slow worker: three beats per trip instead of one. Stem and
+     spine at the usual pace, then a long crawl down the lane, so it
+     leaves the junction on its own turn and never queues there. */
   .flow-conn.is-fan .flow-lane.is-slow .flow-packet {
+    animation-name: flow-packet-fan-slow;
     animation-duration: 6.6s;
+  }
+}
+@keyframes flow-packet-fan-slow {
+  0% {
+    left: 0;
+    top: calc(50% + var(--k) * (100% + var(--flow-gap)));
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  6% {
+    left: 12px;
+    top: calc(50% + var(--k) * (100% + var(--flow-gap)));
+  }
+  15% {
+    left: 12px;
+    top: 50%;
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 4px);
+    top: 50%;
+    opacity: 0;
   }
 }
 @keyframes flow-packet-fan {
