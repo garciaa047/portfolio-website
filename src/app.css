@@ -1025,46 +1025,147 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Projects page (ProjectsPage.tsx): one project per row, divided by
-   hairlines. The live figure leads; the numbers and how it works sit
-   beside it. */
+/* Projects page (ProjectsPage.tsx). Every project one row, text on the
+   left and its figure on the right, with a rail down the left edge to
+   jump between them. */
 
+/* ---- The rail: every project down the left edge ------------------- */
+/* Fixed in the margin, so it costs the content nothing. Numbers only
+   until you reach for it; the names slide out on hover or focus. The
+   project in view is marked in red ink. */
+.proj-rail {
+  position: fixed;
+  z-index: 5;
+  left: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.proj-rail ol {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-3) 0;
+  display: flex;
+  flex-direction: column;
+  /* Spread over a good share of the window's height, so it reads as
+     a guide rather than a footnote. */
+  gap: clamp(var(--space-4), 6vh, var(--space-8));
+  border-left: 2px solid var(--line-hair);
+}
+.proj-rail-num {
+  font-weight: var(--weight-semibold);
+}
+.proj-rail a {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--label-base);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+/* The tick on the rail's line beside the project in view. */
+.proj-rail a::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 10%;
+  bottom: 10%;
+  width: 3px;
+  background: transparent;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.proj-rail a[aria-current="true"] {
+  color: var(--annotation);
+}
+.proj-rail a[aria-current="true"]::before {
+  background: var(--annotation);
+}
+.proj-rail a:hover,
+.proj-rail a:focus-visible {
+  color: var(--text-strong);
+}
+.proj-rail-name {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  padding: 1px 0;
+  transition:
+    max-width var(--dur-base, 220ms) var(--ease-out),
+    opacity var(--dur-base, 220ms) var(--ease-out);
+}
+.proj-rail:hover .proj-rail-name,
+.proj-rail:focus-within .proj-rail-name {
+  max-width: 14rem;
+  opacity: 1;
+}
+/* While open, the names sit on paper so they read over the page. */
+.proj-rail:hover ol,
+.proj-rail:focus-within ol {
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-paper);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+/* Wide screens have the margin for the names to stay out. */
+@media (min-width: 1560px) {
+  .proj-rail-name {
+    max-width: 14rem;
+    opacity: 1;
+  }
+  .proj-rail:hover ol,
+  .proj-rail:focus-within ol {
+    background: none;
+    box-shadow: none;
+  }
+}
+/* Under 1280px the margin is too narrow to hold the numbers clear of
+   the text, so the rail goes. */
+@media (max-width: 1279px) {
+  .proj-rail {
+    display: none;
+  }
+}
+
+/* ---- The rows ------------------------------------------------------- */
+/* Every project is one row of about the same height: the text on the
+   left, the figure on a sunken plate on the right. */
 .proj-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.proj-card {
+.proj-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  grid-template-areas:
-    "head   head"
-    "figure facts"
-    "foot   foot";
-  gap: var(--space-5) var(--space-7);
-  padding: var(--space-8) 0;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: stretch;
+  gap: var(--space-7);
+  padding: var(--space-7) 0;
   border-top: var(--border-hair);
   scroll-margin-top: calc(var(--nav-h) + var(--space-5));
 }
-/* No live figure: the facts take the full width, at reading measure. */
-.proj-card.no-figure {
-  grid-template-areas:
-    "head  head"
-    "facts facts"
-    "foot  foot";
-}
-.proj-card.no-figure .proj-facts {
-  max-width: var(--measure);
+
+.proj-row.is-wide {
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
 }
 
-.proj-head {
-  grid-area: head;
+.proj-text {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-4);
+  min-width: 0;
 }
-.proj-head h2 {
+.proj-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.proj-row h2 {
   margin: 0;
   font-size: var(--text-2xl);
   font-weight: var(--weight-medium);
@@ -1072,79 +1173,19 @@
   color: var(--text-strong);
 }
 .proj-pitch {
-  max-width: var(--measure);
   margin: 0;
   line-height: var(--leading-normal);
   color: var(--text-soft);
 }
 
-/* The live figure, on a sunken plate. */
-.proj-figure {
-  grid-area: figure;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.proj-figure > .proj-panel {
-  flex: 1;
-}
-.proj-panel > :first-child {
-  margin-block: auto;
-}
-.proj-panel {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-width: 0;
-  margin: 0;
-  padding: var(--space-4);
-  background: var(--surface-sunken);
-  border: var(--border-hair);
-  border-radius: var(--radius-sm);
-}
-.proj-caption {
-  font-family: var(--font-mono);
-  font-size: var(--label-sm);
-  letter-spacing: var(--tracking-mono);
-  color: var(--text-muted);
-  text-align: center;
-}
-/* The doodle bench, one plate: the class chips, the tray, and the
-   network beneath at the plate's full width, which it needs for its
-   output labels. */
-.lab-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-}
-.lab-grid {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-}
-.lab-grid > :last-child {
-  width: 100%;
-}
-
-/* The numbers in one plain row, then the notes as short paragraphs. */
-.proj-facts {
-  grid-area: facts;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
-}
+/* The numbers, in a ruled strip. */
 .proj-metrics {
-  margin: 0 0 var(--space-2);
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-block: var(--border-hair);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-3) var(--space-5);
 }
 .proj-metrics > div {
   display: flex;
@@ -1167,34 +1208,575 @@
   line-height: var(--leading-snug);
   color: var(--text-muted);
 }
+
+/* The GitHub button: solid ink, so it's the one thing to click. */
+.proj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+.proj-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  line-height: 1;
+  text-decoration: none;
+  color: var(--accent-on);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  transition: var(--t-colors);
+}
+.proj-btn:hover {
+  background: var(--text-body);
+  border-color: var(--text-body);
+}
+.proj-btn:focus-visible {
+  outline: 2px solid var(--annotation);
+  outline-offset: 2px;
+}
+
+/* How it works, folded until asked for. */
+.proj-more {
+  border-top: var(--border-hair);
+  padding-top: var(--space-3);
+}
+.proj-more summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.proj-more summary::-webkit-details-marker {
+  display: none;
+}
+.proj-more summary::before {
+  content: "+";
+  display: inline-block;
+  width: 1ch;
+  color: var(--annotation);
+}
+.proj-more[open] summary::before {
+  content: "\2212";
+}
+.proj-more summary:hover {
+  color: var(--text-strong);
+}
+.proj-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
 .proj-note {
   margin: 0;
   color: var(--text-body);
   line-height: var(--leading-normal);
 }
 .proj-note strong {
-  font-weight: var(--weight-semibold, 600);
+  font-weight: var(--weight-semibold);
   color: var(--text-strong);
 }
 
-.proj-foot {
-  grid-area: foot;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-3) var(--space-6);
-}
 .proj-tags {
-  margin: 0;
+  margin: auto 0 0;
   font-family: var(--font-mono);
   font-size: var(--label-sm);
   letter-spacing: var(--tracking-mono);
   color: var(--text-muted);
 }
-.proj-links {
+
+/* ---- The figure plate ----------------------------------------------- */
+/* One height for every plate, so the rows come out alike. */
+.proj-fig {
+  min-width: 0;
   display: flex;
+}
+.proj-fig > .proj-panel {
+  flex: 1;
+  min-height: 27rem;
+}
+.proj-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--surface-sunken);
+  border: var(--border-hair);
+  border-radius: var(--radius-sm);
+}
+.proj-caption {
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* A clip: portrait footage beside the training chart. */
+.flappy-plate {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
   gap: var(--space-5);
+}
+.proj-clip img {
+  display: block;
+  height: 19rem;
+  width: auto;
+  max-width: 100%;
+  border: var(--border-hair);
+  border-radius: var(--radius-sm);
+}
+
+/* The training chart (FlappyChart.tsx). PPO alone in ink, BC + PPO in
+   red ink and dashed; both named at their ends. */
+.fchart {
+  position: relative;
+  min-width: 0;
+}
+.fchart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.fchart-grid {
+  stroke: var(--line-soft);
+  stroke-width: 1;
+}
+.fchart-base {
+  stroke: var(--line-hair);
+  stroke-width: 1;
+}
+.fchart-tick {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--text-muted);
+}
+.fchart-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.fchart-line.is-ppo {
+  stroke: var(--text-strong);
+}
+.fchart-line.is-bc {
+  stroke: var(--annotation);
+  stroke-dasharray: 6 3;
+}
+.fchart-name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  fill: var(--text-strong);
+}
+.fchart-hover line {
+  stroke: var(--line-hair);
+  stroke-width: 1;
+}
+.fchart-hover circle {
+  stroke: var(--surface-sunken);
+  stroke-width: 2;
+}
+.fchart-hover circle.is-ppo {
+  fill: var(--text-strong);
+}
+.fchart-hover circle.is-bc {
+  fill: var(--annotation);
+}
+.fchart-tip {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  color: var(--text-body);
+  white-space: nowrap;
+  background: var(--surface-raised);
+  border: var(--border-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-paper);
+  pointer-events: none;
+}
+.fchart-tip b {
+  font-weight: var(--weight-semibold);
+  color: var(--text-strong);
+}
+.fchart-tip-step {
+  color: var(--text-muted);
+}
+.fchart-key {
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  vertical-align: middle;
+  background: var(--text-strong);
+}
+.fchart-key.is-bc {
+  background: repeating-linear-gradient(90deg, var(--annotation) 0 4px, transparent 4px 6px);
+}
+.fchart-axis {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* The doodle bench, one row: the tray with its sample chips under it
+   on the left, the network on the right. */
+.lab-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+}
+.lab-tray {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.lab-chips {
+  max-width: 230px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+/* Plainly buttons: a raised chip with a pencil; the one being drawn is
+   lit in red ink, so it's clear the others can be pressed too. */
+.lab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--text-body);
+  background: var(--surface-raised);
+  border: 1px solid var(--line-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: var(--t-colors), border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+.lab-chip:hover {
+  color: var(--text-strong);
+  border-color: var(--line-strong);
+}
+.lab-chip:focus-visible {
+  outline: 2px solid var(--annotation);
+  outline-offset: 2px;
+}
+.lab-chip[aria-pressed="true"] {
+  color: var(--annotation);
+  background: var(--annotation-faint);
+  border-color: var(--annotation);
+  box-shadow: 0 0 0 3px var(--annotation-faint);
+}
+.lab-net {
+  min-width: 0;
+}
+
+/* ---- Flow diagrams (FlowDiagram.tsx) ---------------------------------- */
+/* A technical sketch on graph paper: numbered columns, ruled
+   connectors that fan out, and red packets running along them. */
+.flow {
+  overflow: hidden;
+  --flow-conn: 3.25rem;
+  --flow-gap: var(--space-3);
+}
+.flow > *:not(.texture-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+.flow-main {
+  display: grid;
+  grid-template-rows: auto auto;
+  justify-content: center;
+  column-gap: 0;
+  row-gap: var(--space-3);
+}
+.flow-step {
+  justify-self: center;
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--annotation);
+  white-space: nowrap;
+}
+/* The numeral in its circle. The label's tracking would add space
+   after the digit and push it off centre, so the circle drops it. */
+.flow-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 0.3em;
+  border: 1px solid var(--annotation-soft);
+  border-radius: 50%;
+  letter-spacing: 0;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+.flow-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--flow-gap);
+  min-width: 0;
+}
+.flow-node {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-raised);
+  border: 1px solid var(--line-hair);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-paper);
+}
+.flow-node.is-focus {
+  border-color: var(--annotation);
+  box-shadow: 0 0 0 4px var(--annotation-faint), var(--shadow-paper);
+}
+/* A struggling node, hatched like a shaded region on a drawing. */
+.flow-node.is-slow {
+  background:
+    repeating-linear-gradient(-45deg, var(--line-soft) 0 1px, transparent 1px 6px),
+    var(--surface-raised);
+  border-style: dashed;
+}
+.flow-node.is-small {
+  padding: var(--space-1) var(--space-3);
+  box-shadow: none;
+}
+.flow-label {
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  line-height: 1.15;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+.flow-node.is-small .flow-label {
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+}
+.flow-node.is-focus .flow-label {
+  color: var(--annotation);
+}
+.flow-sub {
+  font-family: var(--font-mono);
+  font-size: var(--label-sm);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* A connector: one lane per target, each a ruled line with an
+   arrowhead; a fan adds a spine down its left edge. Lanes share the
+   column's gap, so each lines up with its box. */
+.flow-conn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--flow-gap);
+}
+.flow-lane {
+  position: relative;
+  flex: 1;
+}
+/* The ruled line and its arrowhead. */
+.flow-lane::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 2px;
+  height: 0;
+  border-top: 1.5px solid var(--text-muted);
+  transform: translateY(-50%);
+}
+.flow-lane::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid var(--text-muted);
+  border-right: 1.5px solid var(--text-muted);
+  transform: translateY(-50%) rotate(45deg);
+}
+/* The spine of a fan, drawn in pieces so it meets each lane's middle. */
+/* A short stem from the source box to the spine. */
+.flow-conn.is-fan::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 12px;
+  top: 50%;
+  border-top: 1.5px solid var(--text-muted);
+}
+.flow-conn.is-fan .flow-lane::after {
+  left: 12px;
+}
+.flow-conn.is-fan::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: calc((100% - (var(--n, 3) - 1) * var(--flow-gap)) / var(--n, 3) / 2);
+  bottom: calc((100% - (var(--n, 3) - 1) * var(--flow-gap)) / var(--n, 3) / 2);
+  border-left: 1.5px solid var(--text-muted);
+}
+.flow-lane.is-slow::after,
+.flow-lane.is-slow::before {
+  border-color: var(--line-hair);
+}
+.flow-lane.is-slow::after {
+  border-top-style: dashed;
+}
+
+/* Traffic: a red packet running each lane, centred on the line. */
+.flow-packet {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--annotation);
+  box-shadow: 0 0 0 3px var(--annotation-faint);
+  opacity: 0;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow-packet {
+    animation: flow-packet 1.6s var(--ease-in-out) infinite;
+  }
+  /* In a fan, a packet takes the drawn route: along the stem, down or
+     up the spine to its lane, then out along the lane. `top` is a
+     percentage of the lane, so one lane plus a gap is 100% + gap. */
+  .flow-conn.is-fan .flow-packet {
+    animation-name: flow-packet-fan;
+    animation-duration: 2.2s;
+    animation-timing-function: linear;
+  }
+  .flow-lane.is-slow .flow-packet,
+  .flow-conn.is-fan .flow-lane.is-slow .flow-packet {
+    animation-duration: 6.6s;
+  }
+}
+@keyframes flow-packet-fan {
+  0% {
+    left: 0;
+    top: calc(50% + var(--k) * (100% + var(--flow-gap)));
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  18% {
+    left: 12px;
+    top: calc(50% + var(--k) * (100% + var(--flow-gap)));
+  }
+  45% {
+    left: 12px;
+    top: 50%;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 4px);
+    top: 50%;
+    opacity: 0;
+  }
+}
+@keyframes flow-packet {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 4px);
+    opacity: 0;
+  }
+}
+
+.flow-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--line-hair);
+  width: 100%;
+}
+.flow-footer-row {
+  display: flex;
+  align-items: center;
+}
+.flow-link {
+  position: relative;
+  width: var(--space-6);
+  height: 1px;
+}
+.flow-link::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 0;
+  border-top: 1.5px solid var(--text-muted);
+}
+.flow-link::before {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-top: 1.5px solid var(--text-muted);
+  border-right: 1.5px solid var(--text-muted);
+  transform: translateY(-50%) rotate(45deg);
 }
 
 /* A living status: red pulse dot and a red-ink label. */
@@ -1214,21 +1796,68 @@
   white-space: nowrap;
 }
 
-/* Narrower: the figure takes the full width, the facts beneath it. */
+/* Narrower: the figure goes under the text. */
 @media (max-width: 1020px) {
-  .proj-card {
+  .proj-row,
+  .proj-row.is-wide {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "head"
-      "figure"
-      "facts"
-      "foot";
+    gap: var(--space-5);
   }
-  .proj-card.no-figure {
-    grid-template-areas:
-      "head"
-      "facts"
-      "foot";
+  .proj-fig > .proj-panel {
+    min-height: 0;
+  }
+}
+
+/* Phones: the doodle bench and the diagrams stack. */
+@media (max-width: 700px) {
+  .lab-grid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .lab-net {
+    width: 100%;
+  }
+  /* The diagrams fit a phone by wrapping their words, not by
+     overflowing: tighter boxes, smaller type, short connectors. */
+  .flow {
+    --flow-conn: 1.25rem;
+    padding-inline: var(--space-3);
+  }
+  .flow-node {
+    padding: var(--space-1) var(--space-2);
+  }
+  .flow-label,
+  .flow-sub {
+    white-space: normal;
+  }
+  /* Names break at a syllable, with a hyphen, never mid-letter. */
+  .flow-label {
+    font-size: 0.8125rem;
+    hyphens: auto;
+  }
+  .flow-sub {
+    overflow-wrap: anywhere;
+  }
+  .flow-sub {
+    font-size: 0.625rem;
+  }
+  .flow-step {
+    font-size: 0.6rem;
+    white-space: normal;
+    text-align: center;
+  }
+  .flow-link {
+    width: var(--space-4);
+  }
+  .flappy-plate {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .flappy-plate .fchart {
+    width: 100%;
+  }
+  .proj-clip img {
+    height: 16rem;
   }
 }
 
