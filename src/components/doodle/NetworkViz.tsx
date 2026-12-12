@@ -94,7 +94,8 @@ export function NetworkViz({
     function draw() {
       if (cancelled || !ctx) return;
       const w = wrap!.clientWidth;
-      const h = Math.max(320, Math.min(470, Math.round(w * 0.62)));
+      // Beside the tray, about its height: wide and short.
+      const h = Math.max(260, Math.min(380, Math.round(w * 0.5)));
       canvas!.width = w * dpr;
       canvas!.height = h * dpr;
       canvas!.style.width = w + "px";
@@ -122,9 +123,13 @@ export function NetworkViz({
 
       const colTop = h * 0.07;
       const colBot = h * 0.87;
-      const x1 = w * 0.47;
-      const x2 = w * 0.65;
-      const xo = w * 0.82;
+      // Room on the right for the longest label, "airplane 100%".
+      const xo = Math.min(w * 0.82, w - 96);
+      // The two hidden layers spaced evenly between the input grid and
+      // the output, so the columns and their captions never crowd.
+      const gridEnd = gridX + gridSize;
+      const x1 = gridEnd + (xo - gridEnd) * 0.36;
+      const x2 = gridEnd + (xo - gridEnd) * 0.7;
       const nodePos = (x: number, i: number, n: number, span = 1) => {
         const pad = ((1 - span) / 2) * (colBot - colTop);
         return {
@@ -317,7 +322,7 @@ export function NetworkViz({
         ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.globalAlpha = isTop ? 0.95 : 0.62;
+        ctx.globalAlpha = isTop ? 0.95 : 0.8;
         ctx.fillStyle = isTop ? red : ink;
         ctx.font = `10px ${MONO}`;
         ctx.textBaseline = "middle";
@@ -331,7 +336,7 @@ export function NetworkViz({
       }
 
       // ---- captions ----------------------------------------------------
-      ctx.globalAlpha = 0.55;
+      ctx.globalAlpha = 0.75;
       ctx.fillStyle = ink;
       ctx.font = `9px ${MONO}`;
       ctx.textBaseline = "alphabetic";
@@ -340,8 +345,11 @@ export function NetworkViz({
         ctx.fillText(label, center ? x - tw / 2 : x, h - 6);
       };
       caption("input 30×30", gridX + gridSize / 2);
-      caption(`dense ${nH1}`, x1);
-      caption(`dense ${nH2}`, x2);
+      // Narrow: the hidden layers' captions drop "dense" so they don't
+      // run into each other.
+      const roomy = x2 - x1 > 78;
+      caption(roomy ? `dense ${nH1}` : `${nH1}`, x1);
+      caption(roomy ? `dense ${nH2}` : `${nH2}`, x2);
       caption(`softmax ${nOut}`, xo, false);
 
       ctx.globalAlpha = 1;
