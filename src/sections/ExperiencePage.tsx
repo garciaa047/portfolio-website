@@ -11,7 +11,7 @@ import { parseMonth, periodLabel, thisMonth, toSpans } from "../lib/timeline";
  * #/experience. #/experience/<id> (the front page's "View more") opens
  * the page at that role.
  *
- * One row per role: in a narrow left column the org's logo, the dates
+ * One row per role: in a narrow left column the org's banner, the dates
  * and how long the role ran, with Current or Incoming worked out from
  * today's date; on the right the role and org, the résumé's bullets, and
  * the stack as one quiet line. Education and skills follow, in the
@@ -83,17 +83,19 @@ export function ExperiencePage({ focus }: { focus?: string }) {
             <li key={id} id={`role-${id}`} className="xp-entry">
               <div className="xp-meta">
                 {item.logo && <LogoTile logo={item.logo} org={item.org} />}
-                <span>{periodLabel(span)}</span>
-                <span className="xp-length">{lengthLabel(span.months)}</span>
-                {tense === "present" && (
-                  <span className="xp-tense is-present">
-                    <span className="pulse-dot" aria-hidden="true" />
-                    Current
-                  </span>
-                )}
-                {tense === "future" && (
-                  <span className="xp-tense">Incoming</span>
-                )}
+                <span className="xp-dates">
+                  <span>{periodLabel(span)}</span>
+                  <span className="xp-length">{lengthLabel(span.months)}</span>
+                  {tense === "present" && (
+                    <span className="xp-tense is-present">
+                      <span className="pulse-dot" aria-hidden="true" />
+                      Current
+                    </span>
+                  )}
+                  {tense === "future" && (
+                    <span className="xp-tense">Incoming</span>
+                  )}
+                </span>
               </div>
 
               <div className="xp-body">
@@ -118,7 +120,9 @@ export function ExperiencePage({ focus }: { focus?: string }) {
         <div className="xp-entry">
           <div className="xp-meta">
             <LogoTile logo={education.logo} org={education.school} />
-            <span>{periodLabel(eduSpan)}</span>
+            <span className="xp-dates">
+              <span>{periodLabel(eduSpan)}</span>
+            </span>
           </div>
           <div className="xp-body">
             <h2>
@@ -166,16 +170,18 @@ export function ExperiencePage({ focus }: { focus?: string }) {
   );
 }
 
-/** The org's logo on a small paper tile. Grey at rest, like the rest
-    of the page; its colours come in while you're on its row. */
+/** The org's banner on a paper tile, or on the banner's own colour. */
 function LogoTile({ logo, org }: { logo: Logo; org: string }) {
   return (
-    <span className={`xp-logo${logo.fill ? " is-fill" : ""}`}>
+    <span
+      className={`xp-logo${logo.ground ? " is-fill" : ""}`}
+      style={logo.ground ? { background: logo.ground } : undefined}
+    >
       <img
         src={`${import.meta.env.BASE_URL}${logo.src}`}
         alt={`${org} logo`}
-        width={56}
-        height={56}
+        width={168}
+        height={64}
         loading="lazy"
         decoding="async"
       />

@@ -267,12 +267,13 @@ export const projects: Project[] = [
   },
 ];
 
-/** An organization's logo, served from public/experience. */
+/** An organization's banner logo, served from public/experience. */
 export interface Logo {
   src: string;
-  /** The mark fills its tile edge to edge (it has its own ground),
-      rather than sitting padded on paper. */
-  fill?: boolean;
+  /** The banner's own background colour. Set, the banner fills its
+      tile edge to edge on that colour instead of sitting padded on
+      paper. */
+  ground?: string;
 }
 
 /* The résumé's education entry. Coursework sits here, as it does there. */
@@ -388,7 +389,7 @@ export const experience: ExperienceItem[] = [
       },
     ],
     stack: ["FastAPI", "React", "PGVector", "MCP"],
-    logo: { src: "experience/rbc-borealis.webp" },
+    logo: { src: "experience/rbc-borealis.svg" },
   },
   {
     period: "May 2026 to Dec 2026",
@@ -444,7 +445,7 @@ export const experience: ExperienceItem[] = [
       },
     ],
     stack: ["React", "Node.js", "PowerShell"],
-    logo: { src: "experience/bimen.webp" },
+    logo: { src: "experience/bimen.webp", ground: "#8a9fd0" },
   },
   {
     // Cut from the résumé for space; this is its last wording there.
@@ -458,6 +459,6 @@ export const experience: ExperienceItem[] = [
       },
     ],
     stack: ["Laravel", "PHP", "KNN"],
-    logo: { src: "experience/wireless-freedom.webp", fill: true },
+    logo: { src: "experience/wireless-freedom.webp", ground: "#22ab4b" },
   },
 ];
