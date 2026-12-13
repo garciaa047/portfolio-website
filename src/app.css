@@ -1383,9 +1383,16 @@
   stroke: var(--line-soft);
   stroke-width: 1;
 }
+/* Zero: a step above the gridlines, so the PPO line plainly starts
+   below it. */
 .fchart-base {
-  stroke: var(--line-hair);
-  stroke-width: 1;
+  stroke: var(--text-muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+}
+.fchart-tick.is-zero {
+  font-weight: 700;
+  fill: var(--text-strong);
 }
 /* Solid axes and tick marks, labels in the soft ink, so the scale
    reads at a glance. */

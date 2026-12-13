@@ -106,7 +106,7 @@ export function FlappyChart() {
         {Y_TICKS.map((v) => (
           <g key={v}>
             <line className="fchart-tick-mark" x1={PAD.left - 5} x2={PAD.left} y1={sy(v)} y2={sy(v)} />
-            <text className="fchart-tick" x={PAD.left - 9} y={sy(v)} textAnchor="end" dominantBaseline="middle">
+            <text className={`fchart-tick${v === 0 ? " is-zero" : ""}`} x={PAD.left - 9} y={sy(v)} textAnchor="end" dominantBaseline="middle">
               {v}
             </text>
           </g>
@@ -114,7 +114,7 @@ export function FlappyChart() {
         {xTicks.map((k) => (
           <g key={k}>
             <line className="fchart-tick-mark" x1={sx(k)} x2={sx(k)} y1={H - PAD.bottom} y2={H - PAD.bottom + 5} />
-            <text className="fchart-tick" x={sx(k)} y={H - PAD.bottom + 19} textAnchor="middle">
+            <text className={`fchart-tick${k === 0 ? " is-zero" : ""}`} x={sx(k)} y={H - PAD.bottom + 19} textAnchor="middle">
               {fmtSteps(k)}
             </text>
           </g>
