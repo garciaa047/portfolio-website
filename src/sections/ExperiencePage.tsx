@@ -201,12 +201,13 @@ function LogoTile({ logo, org }: { logo: Logo; org: string }) {
   );
 }
 
-/** "8 mos", "1 yr", "1 yr 4 mos". */
+/** "8 months", "1 year", "1 year 4 months". */
 function lengthLabel(months: number): string {
   const y = Math.floor(months / 12);
   const m = months % 12;
-  const mos = m ? `${m} mo${m === 1 ? "" : "s"}` : "";
-  return y ? `${y} yr${mos ? ` ${mos}` : ""}` : mos;
+  const mo = m ? `${m} month${m === 1 ? "" : "s"}` : "";
+  const yr = y ? `${y} year${y === 1 ? "" : "s"}` : "";
+  return [yr, mo].filter(Boolean).join(" ");
 }
 
 /** A small down arrow into a tray. */
