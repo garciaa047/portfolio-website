@@ -2051,3 +2051,154 @@
   line-height: var(--leading-normal);
   color: var(--text-soft);
 }
+
+/* ---- Page arrows (PageArrows.tsx) ------------------------------------ */
+/* A long pen arrow in each bottom corner, out in the margin, turning to
+   the next or previous page. Where the margin is too narrow to hold one,
+   it folds into a small round button. */
+.page-arrow {
+  position: fixed;
+  z-index: 6;
+  bottom: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--text-soft);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.page-arrow.is-prev {
+  left: var(--space-5);
+  align-items: flex-start;
+}
+.page-arrow.is-next {
+  right: var(--space-5);
+  align-items: flex-end;
+}
+.page-arrow-label {
+  font-family: var(--font-mono);
+  font-size: var(--label-base);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.page-arrow-stroke {
+  display: block;
+  /* As long as the margin allows, never into the text. */
+  width: clamp(3.5rem, calc((100vw - var(--container)) / 2 - 3rem), 7.5rem);
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.page-arrow.is-prev .page-arrow-stroke {
+  transform: scaleX(-1);
+}
+.page-arrow:hover,
+.page-arrow:focus-visible {
+  color: var(--annotation);
+}
+.page-arrow.is-next:hover .page-arrow-stroke,
+.page-arrow.is-next:focus-visible .page-arrow-stroke {
+  transform: translateX(4px);
+}
+.page-arrow.is-prev:hover .page-arrow-stroke,
+.page-arrow.is-prev:focus-visible .page-arrow-stroke {
+  transform: scaleX(-1) translateX(4px);
+}
+
+/* Narrow margins: no room beside the text, so the arrows become small
+   round buttons that show once you reach the end of the page, over a
+   strip of space added below the footer. They never cover the content.
+   The label stays for screen readers. */
+@media (max-width: 1479px) {
+  .page-arrows:not(.is-home) {
+    height: 4.5rem;
+  }
+  .page-arrows:not(.is-home) .page-arrow {
+    width: 2.75rem;
+    height: 2.75rem;
+    bottom: var(--space-4);
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--line-hair);
+    border-radius: 50%;
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-paper);
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      opacity var(--dur-base, 220ms) var(--ease-out),
+      visibility var(--dur-base, 220ms);
+  }
+  .page-arrows:not(.is-home):not(.is-end) .page-arrow {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .page-arrows:not(.is-home) .page-arrow.is-prev {
+    left: var(--space-4);
+  }
+  .page-arrows:not(.is-home) .page-arrow.is-next {
+    right: var(--space-4);
+  }
+  .page-arrows:not(.is-home) .page-arrow-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .page-arrows:not(.is-home) .page-arrow-stroke {
+    width: 1.5rem;
+  }
+}
+/* The front page is a wider sheet, so its margin runs out sooner. */
+@media (max-width: 1639px) {
+  .page-arrows.is-home {
+    height: 4.5rem;
+  }
+  .page-arrows.is-home .page-arrow {
+    width: 2.75rem;
+    height: 2.75rem;
+    bottom: var(--space-4);
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--line-hair);
+    border-radius: 50%;
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-paper);
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      opacity var(--dur-base, 220ms) var(--ease-out),
+      visibility var(--dur-base, 220ms);
+  }
+  .page-arrows.is-home:not(.is-end) .page-arrow {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .page-arrows.is-home .page-arrow.is-prev {
+    left: var(--space-4);
+  }
+  .page-arrows.is-home .page-arrow.is-next {
+    right: var(--space-4);
+  }
+  .page-arrows.is-home .page-arrow-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .page-arrows.is-home .page-arrow-stroke {
+    width: 1.5rem;
+  }
+}
+@media print {
+  .page-arrows {
+    display: none;
+  }
+}

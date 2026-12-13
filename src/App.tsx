@@ -1,6 +1,7 @@
 import React from "react";
 import { flushSync } from "react-dom";
 import { NavBar } from "./components/NavBar";
+import { PageArrows } from "./components/PageArrows";
 import { Home } from "./sections/Home";
 import { ProjectsPage } from "./sections/ProjectsPage";
 import { ExperiencePage } from "./sections/ExperiencePage";
@@ -106,6 +107,7 @@ export function App() {
         onToggleTheme={toggleTheme}
       />
       {page}
+      <PageArrows page={route.name} />
     </div>
   );
 }
