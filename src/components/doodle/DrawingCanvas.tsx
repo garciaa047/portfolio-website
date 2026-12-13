@@ -377,6 +377,8 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
               left: 0,
               right: 0,
               bottom: "var(--space-2)",
+              // Clear of the tray's corner brackets on a narrow tray.
+              padding: "0 var(--space-4)",
               textAlign: "center",
               pointerEvents: "none",
               fontFamily: "var(--font-serif)",
