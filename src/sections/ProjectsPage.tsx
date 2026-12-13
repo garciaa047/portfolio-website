@@ -44,7 +44,7 @@ export function ProjectsPage({
   }, [focus]);
 
   return (
-    <Page title="Projects">
+    <Page title="Projects" compact>
       <ProjectRail />
       <ol className="proj-list">
         {projects.map((p) => (

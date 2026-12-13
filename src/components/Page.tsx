@@ -9,15 +9,19 @@ import { Colophon } from "./Colophon";
 export function Page({
   title,
   lede,
+  compact = false,
   children,
 }: {
   title: string;
   lede?: string;
+  /** Less air above and below the title, for a page that should get
+      to its content quickly. */
+  compact?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div className="page-shell">
-      <main className="page">
+      <main className={`page${compact ? " is-compact" : ""}`}>
         <header className="page-head hero-enter">
           <h1>{title}</h1>
           {lede && <p>{lede}</p>}

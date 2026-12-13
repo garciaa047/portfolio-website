@@ -2025,6 +2025,14 @@
   gap: var(--space-3);
   margin-bottom: var(--space-8);
 }
+/* Compact (the Projects page): half the air above the title, less
+   below, so the first project starts higher. */
+.page.is-compact {
+  padding-top: calc(var(--nav-h) + var(--space-7));
+}
+.page.is-compact .page-head {
+  margin-bottom: var(--space-6);
+}
 .page-head h1 {
   margin: 0;
   font-size: var(--text-3xl);
