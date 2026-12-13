@@ -2110,38 +2110,30 @@
   transform: scaleX(-1) translateX(4px);
 }
 
-/* Narrow margins: no room beside the text, so the arrows become small
-   round buttons that show once you reach the end of the page, over a
-   strip of space added below the footer. They never cover the content.
-   The label stays for screen readers. */
+/* Narrow margins: no room beside the text, so the arrows stay in the
+   page as a row of round buttons just above the footer. The label stays
+   for screen readers. */
 @media (max-width: 1479px) {
   .page-arrows:not(.is-home) {
-    height: 4.5rem;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: var(--space-6) var(--gutter) var(--space-4);
+    display: flex;
+    justify-content: space-between;
   }
   .page-arrows:not(.is-home) .page-arrow {
+    position: static;
     width: 2.75rem;
     height: 2.75rem;
-    bottom: var(--space-4);
     justify-content: center;
     align-items: center;
     border: 1px solid var(--line-hair);
     border-radius: 50%;
     background: var(--surface-raised);
     box-shadow: var(--shadow-paper);
-    transition:
-      color var(--dur-fast) var(--ease-out),
-      opacity var(--dur-base, 220ms) var(--ease-out),
-      visibility var(--dur-base, 220ms);
-  }
-  .page-arrows:not(.is-home):not(.is-end) .page-arrow {
-    opacity: 0;
-    visibility: hidden;
-  }
-  .page-arrows:not(.is-home) .page-arrow.is-prev {
-    left: var(--space-4);
-  }
-  .page-arrows:not(.is-home) .page-arrow.is-next {
-    right: var(--space-4);
   }
   .page-arrows:not(.is-home) .page-arrow-label {
     position: absolute;
@@ -2158,32 +2150,25 @@
 /* The front page is a wider sheet, so its margin runs out sooner. */
 @media (max-width: 1639px) {
   .page-arrows.is-home {
-    height: 4.5rem;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: var(--space-6) var(--gutter) var(--space-4);
+    display: flex;
+    justify-content: flex-end;
   }
   .page-arrows.is-home .page-arrow {
+    position: static;
     width: 2.75rem;
     height: 2.75rem;
-    bottom: var(--space-4);
     justify-content: center;
     align-items: center;
     border: 1px solid var(--line-hair);
     border-radius: 50%;
     background: var(--surface-raised);
     box-shadow: var(--shadow-paper);
-    transition:
-      color var(--dur-fast) var(--ease-out),
-      opacity var(--dur-base, 220ms) var(--ease-out),
-      visibility var(--dur-base, 220ms);
-  }
-  .page-arrows.is-home:not(.is-end) .page-arrow {
-    opacity: 0;
-    visibility: hidden;
-  }
-  .page-arrows.is-home .page-arrow.is-prev {
-    left: var(--space-4);
-  }
-  .page-arrows.is-home .page-arrow.is-next {
-    right: var(--space-4);
   }
   .page-arrows.is-home .page-arrow-label {
     position: absolute;

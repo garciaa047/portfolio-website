@@ -14,36 +14,33 @@ const PAGES = [
 
 export type PageName = (typeof PAGES)[number]["name"];
 
-export function PageArrows({ page }: { page: PageName }) {
+/** Which page the hash names, the same way App.tsx routes it. */
+function pageFromHash(): PageName {
+  const hash = window.location.hash;
+  if (hash.startsWith("#/projects")) return "projects";
+  if (hash.startsWith("#/experience") || hash.startsWith("#/record"))
+    return "experience";
+  return "home";
+}
+
+/** Rendered just above the footer. Wide screens pin the arrows to the
+    window's bottom corners; narrower ones leave them in place, a row of
+    round buttons above the footer. */
+export function PageArrows() {
+  const [page, setPage] = React.useState<PageName>(pageFromHash);
+  React.useEffect(() => {
+    const onHash = () => setPage(pageFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
   const at = PAGES.findIndex((p) => p.name === page);
   const prev = at > 0 ? PAGES[at - 1] : null;
   const next = at < PAGES.length - 1 ? PAGES[at + 1] : null;
 
-  // At the foot of the page. Where the margins are narrow the arrows
-  // only show here, so they never sit over the text.
-  const [atEnd, setAtEnd] = React.useState(false);
-  React.useEffect(() => {
-    const update = () => {
-      const doc = document.documentElement;
-      setAtEnd(window.scrollY + window.innerHeight >= doc.scrollHeight - 8);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    const ro = new ResizeObserver(update);
-    ro.observe(document.body);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      ro.disconnect();
-    };
-  }, [page]);
-
   return (
     <nav
-      className={`page-arrows${page === "home" ? " is-home" : ""}${
-        atEnd ? " is-end" : ""
-      }`}
+      className={`page-arrows${page === "home" ? " is-home" : ""}`}
       aria-label="Pages"
     >
       {prev && (
