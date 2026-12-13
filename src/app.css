@@ -924,10 +924,6 @@
    the right. The same rows carry education and skills beneath. */
 
 .xp-list,
-.xp-section {
-  max-width: 920px;
-}
-.xp-list,
 .xp-skills {
   list-style: none;
   margin: 0;
@@ -988,11 +984,6 @@
   object-fit: contain;
 }
 
-/* The résumé, one click from the top. */
-.xp-actions {
-  margin: calc(var(--space-4) * -1) 0 var(--space-6);
-}
-
 /* The dates, the length and the tense, stacked under the banner. */
 .xp-dates {
   display: flex;
@@ -1027,7 +1018,6 @@
   font-weight: var(--weight-regular);
 }
 .xp-body .exp-detail {
-  max-width: var(--measure);
   color: var(--text-body);
   line-height: var(--leading-normal);
 }
@@ -1054,7 +1044,6 @@
 
 /* Education's figures: the project cards' strip, a little narrower. */
 .xp-metrics {
-  max-width: var(--measure);
   margin: var(--space-1) 0 var(--space-2);
 }
 
@@ -2105,6 +2094,22 @@
 }
 .page.is-compact .page-head {
   margin-bottom: var(--space-6);
+}
+/* The title, with anything set at the right end of its line. */
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+.page-actions {
+  margin-left: auto;
+}
+/* Narrow (the Experience page): a reading column, centred, title and
+   all. */
+.page.is-narrow {
+  max-width: calc(960px + 2 * var(--gutter));
 }
 .page-head h1 {
   margin: 0;

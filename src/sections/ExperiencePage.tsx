@@ -9,7 +9,8 @@ import { parseMonth, periodLabel, thisMonth, toSpans } from "../lib/timeline";
 /**
  * ExperiencePage: every role in full, reached from the nav at
  * #/experience. #/experience/<id> (the front page's "View more") opens
- * the page at that role.
+ * the page at that role. The résumé's PDF sits at the end of the
+ * title's line.
  *
  * One row per role: in a narrow left column the org's banner, the dates
  * and how long the role ran, with Current or Incoming worked out from
@@ -60,10 +61,11 @@ export function ExperiencePage({ focus }: { focus?: string }) {
   ];
 
   return (
-    <Page title="Experience" lede="Where I've worked so far, most recent first.">
-      <Rail label="All roles" items={rail} />
-
-      <p className="xp-actions">
+    <Page
+      title="Experience"
+      compact
+      narrow
+      actions={
         <a
           className="proj-btn"
           href={`${import.meta.env.BASE_URL}resume.pdf`}
@@ -73,7 +75,9 @@ export function ExperiencePage({ focus }: { focus?: string }) {
           <DownloadMark />
           Résumé (PDF)
         </a>
-      </p>
+      }
+    >
+      <Rail label="All roles" items={rail} />
 
       <ol className="xp-list">
         {roles.map((span) => {
