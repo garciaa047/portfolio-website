@@ -4,10 +4,10 @@
 
 export const profile = {
   name: "Anthony Garcia",
-  role: "Software developer · RL research",
+  role: "ML Engineer - Software Engineer",
   /* Stands in for an about section: who I am, in two lines. */
   tagline:
-    "Computer science student at TMU, currently a software developer at RBC. I work in machine learning, mostly reinforcement learning, and want to do research.",
+    "Computer science undergraduate student at TMU, and an incoming Machine Learning Software Engineer at RBC Borealis. Passionate about machine and reinforcement learning with the goal to pursue research.",
   university: "Toronto Metropolitan University",
   standing: "B.Sc. expected 2028",
   gpa: "4.19 / 4.33",
@@ -155,11 +155,11 @@ export const projects: Project[] = [
       },
       {
         title: "What it sees",
-        text: "Your sketch is cropped, scaled into a 24-pixel box and centered on a 30×30 grid, the same pipeline the training data went through.",
+        text: "Your sketch is cropped, scaled into a 24-pixel box and centered on a 30×30 grid, which is the same pipeline the training data went through.",
       },
       {
         title: "The red ink",
-        text: "Each input pixel times the gradient of the winning class, from a backward pass run in the browser. It marks the strokes that decided the call.",
+        text: "Each input pixel is multiplied by the gradient of the winning class, calculated in your browser from a backward pass. It marks the pixels that decided the call.",
       },
     ],
     tags: ["Python", "NumPy", "Pillow", "Tkinter"],
@@ -208,9 +208,9 @@ export const projects: Project[] = [
     pitch:
       "Flappy Bird, built from scratch as a Gymnasium environment, to test whether pretraining PPO on my own gameplay makes it learn faster.",
     metrics: [
-      { value: "~2×", label: "fewer steps to reach a score of 20" },
+      { value: "~2x", label: "fewer steps to reach a score of 20" },
       { value: "20", label: "human episodes of demonstration" },
-      { value: "~800k", label: "steps before the cloned start collapsed" },
+      { value: "~500k", label: "to reach a score of 20" },
     ],
     notes: [
       {
@@ -219,11 +219,11 @@ export const projects: Project[] = [
       },
       {
         title: "The pipeline",
-        text: "Behavioral cloning trains the actor on those runs; PPO then takes over at a lower learning rate with a fresh critic. Both agents ran 1M steps in the same environment.",
+        text: "Behavioral cloning trains the actor on those runs, with PPO then taking over at a lower learning rate with a fresh critic. Both agents ran 500k steps in the same environment.",
       },
       {
         title: "The result",
-        text: "The cloned start got there twice as fast, then fell apart late in training while PPO alone kept climbing. More and better demonstrations are the next test.",
+        text: "The model trained off behavioural cloning learns twice as fast.",
       },
     ],
     tags: ["Python", "Pygame", "Gymnasium", "Stable-Baselines3", "imitation"],
@@ -246,7 +246,7 @@ export const projects: Project[] = [
     summary:
       "A Go gateway that load-balances inference requests across a pool of model workers, with fake workers, a load generator, and Prometheus and Grafana to watch it under load.",
     pitch:
-      "A Go gateway that spreads inference requests across a pool of model workers, with the tools to load-test it and watch it under stress.",
+      "A Go gateway that spreads inference requests across a pool of model workers, and the tools to load-test it and watch what happens under stress.",
     metrics: [],
     notes: [
       {
