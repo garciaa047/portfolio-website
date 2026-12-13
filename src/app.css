@@ -2257,6 +2257,13 @@
     width: 1.5rem;
   }
 }
+/* The front page is one sheet on a laptop screen; a slim row keeps the
+   footer on that screen. */
+@media (min-width: 1181px) and (max-width: 1639px) {
+  .page-arrows.is-home {
+    padding: var(--space-2) var(--gutter) var(--space-2);
+  }
+}
 @media print {
   .page-arrows {
     display: none;
