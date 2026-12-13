@@ -174,15 +174,23 @@ export function ExperiencePage({ focus }: { focus?: string }) {
   );
 }
 
-/** The org's banner on a paper tile, or on the banner's own colour. */
+/** The org's banner on a paper tile, or on the banner's own colour.
+    A bitmap banner is exported at the tile's exact size, with an @2x
+    copy beside it for sharp screens: left to the browser, a big
+    downscale blurs small type. */
 function LogoTile({ logo, org }: { logo: Logo; org: string }) {
+  const base = import.meta.env.BASE_URL;
+  const x2 = /\.webp$/.test(logo.src)
+    ? `${base}${logo.src.replace(/\.webp$/, "@2x.webp")} 2x`
+    : undefined;
   return (
     <span
       className={`xp-logo${logo.ground ? " is-fill" : ""}`}
       style={logo.ground ? { background: logo.ground } : undefined}
     >
       <img
-        src={`${import.meta.env.BASE_URL}${logo.src}`}
+        src={`${base}${logo.src}`}
+        srcSet={x2}
         alt={`${org} logo`}
         width={168}
         height={64}

@@ -963,9 +963,10 @@
    Every tile is the same shape, so the column reads as one strip. */
 .xp-logo {
   display: block;
-  width: 100%;
-  max-width: 168px;
-  aspect-ratio: 21 / 8;
+  /* 168 x 64 inside the border: the banners' own size, so they land
+     on whole pixels. */
+  width: 170px;
+  height: 66px;
   margin-bottom: var(--space-2);
   padding: 9px 12px;
   background: var(--paper-0);
@@ -1069,7 +1070,6 @@
   }
   /* The banner heads the row, the dates in one line under it. */
   .xp-logo {
-    max-width: 148px;
     margin-bottom: var(--space-1);
   }
   .xp-dates {

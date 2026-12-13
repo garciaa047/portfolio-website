@@ -389,7 +389,7 @@ export const experience: ExperienceItem[] = [
       },
     ],
     stack: ["FastAPI", "React", "PGVector", "MCP"],
-    logo: { src: "experience/rbc-borealis.webp", ground: "#121318" },
+    logo: { src: "experience/rbc-borealis.svg", ground: "#121318" },
   },
   {
     period: "May 2026 to Dec 2026",
