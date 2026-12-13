@@ -1,7 +1,9 @@
 import React from "react";
 import { ExperienceDetail } from "../components/ExperienceDetail";
 import { Page } from "../components/Page";
-import { education, experience, experienceId, skills } from "../data";
+import { Rail } from "../components/Rail";
+import { Tag } from "../components/Tag";
+import { education, experience, experienceId, skills, type Logo } from "../data";
 import { parseMonth, periodLabel, thisMonth, toSpans } from "../lib/timeline";
 
 /**
@@ -9,10 +11,12 @@ import { parseMonth, periodLabel, thisMonth, toSpans } from "../lib/timeline";
  * #/experience. #/experience/<id> (the front page's "View more") opens
  * the page at that role.
  *
- * One row per role: the dates in a narrow left column, with Current or
- * Incoming worked out from today's date; on the right the role and org,
- * the résumé's bullets, and the stack as one quiet line. Education and
- * skills follow, in the résumé's order. Styles are in app.css (.xp-*).
+ * One row per role: in a narrow left column the org's logo, the dates
+ * and how long the role ran, with Current or Incoming worked out from
+ * today's date; on the right the role and org, the résumé's bullets, and
+ * the stack as one quiet line. Education and skills follow, in the
+ * résumé's order. A rail down the left edge, as on Projects, marks the
+ * row in view and jumps to any of them. Styles are in app.css (.xp-*).
  */
 export function ExperiencePage({ focus }: { focus?: string }) {
   const now = thisMonth();
@@ -23,7 +27,11 @@ export function ExperiencePage({ focus }: { focus?: string }) {
   React.useEffect(() => {
     const first = firstScroll.current;
     firstScroll.current = false;
-    const el = focus ? document.getElementById(`role-${focus}`) : null;
+    // A role's id, or a section's: #/experience/education.
+    const el = focus
+      ? (document.getElementById(`role-${focus}`) ??
+        document.getElementById(focus))
+      : null;
     if (el) {
       el.scrollIntoView({ behavior: first ? "instant" : "smooth" });
     } else if (first) {
@@ -35,8 +43,38 @@ export function ExperiencePage({ focus }: { focus?: string }) {
   const [eduFrom, eduTo] = education.period.split(/\s+to\s+/);
   const eduSpan = { start: parseMonth(eduFrom), end: parseMonth(eduTo) + 1 };
 
+  const rail = [
+    ...roles.map(({ item, start }) => ({
+      target: `role-${experienceId(item)}`,
+      href: `#/experience/${experienceId(item)}`,
+      num: String(Math.floor(start / 12)),
+      name: item.short,
+    })),
+    {
+      target: "education",
+      href: "#/experience/education",
+      // Not a year: a start year would read out of order after the roles.
+      num: "Edu",
+      name: "TMU",
+    },
+  ];
+
   return (
     <Page title="Experience" lede="Where I've worked so far, most recent first.">
+      <Rail label="All roles" items={rail} />
+
+      <p className="xp-actions">
+        <a
+          className="proj-btn"
+          href={`${import.meta.env.BASE_URL}resume.pdf`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <DownloadMark />
+          Résumé (PDF)
+        </a>
+      </p>
+
       <ol className="xp-list">
         {roles.map((span) => {
           const { item, tense } = span;
@@ -44,7 +82,9 @@ export function ExperiencePage({ focus }: { focus?: string }) {
           return (
             <li key={id} id={`role-${id}`} className="xp-entry">
               <div className="xp-meta">
+                {item.logo && <LogoTile logo={item.logo} org={item.org} />}
                 <span>{periodLabel(span)}</span>
+                <span className="xp-length">{lengthLabel(span.months)}</span>
                 {tense === "present" && (
                   <span className="xp-tense is-present">
                     <span className="pulse-dot" aria-hidden="true" />
@@ -71,12 +111,13 @@ export function ExperiencePage({ focus }: { focus?: string }) {
         })}
       </ol>
 
-      <section className="xp-section" aria-labelledby="education">
-        <h2 id="education" className="mono-label">
+      <section id="education" className="xp-section" aria-labelledby="education-head">
+        <h2 id="education-head" className="mono-label">
           Education
         </h2>
         <div className="xp-entry">
           <div className="xp-meta">
+            <LogoTile logo={education.logo} org={education.school} />
             <span>{periodLabel(eduSpan)}</span>
           </div>
           <div className="xp-body">
@@ -84,9 +125,17 @@ export function ExperiencePage({ focus }: { focus?: string }) {
               {education.degree}
               <span className="xp-org"> · {education.school}</span>
             </h2>
+            {/* The project cards' figures, for the same quick read. */}
+            <dl className="proj-metrics xp-metrics">
+              {education.metrics.map((m) => (
+                <div key={m.label}>
+                  <dt>{m.label}</dt>
+                  <dd>{m.value}</dd>
+                </div>
+              ))}
+            </dl>
             <div className="exp-detail">
               <ul className="exp-bullets">
-                <li>cGPA {education.gpa}</li>
                 {education.notes.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
@@ -96,19 +145,67 @@ export function ExperiencePage({ focus }: { focus?: string }) {
         </div>
       </section>
 
-      <section className="xp-section" aria-labelledby="skills">
-        <h2 id="skills" className="mono-label">
+      <section id="skills" className="xp-section" aria-labelledby="skills-head">
+        <h2 id="skills-head" className="mono-label">
           Skills
         </h2>
         <dl className="xp-skills">
           {skills.map((group) => (
             <div key={group.title} className="xp-entry">
               <dt className="xp-meta">{group.title}</dt>
-              <dd>{group.skills.join(", ")}</dd>
+              <dd>
+                {group.skills.map((s) => (
+                  <Tag key={s}>{s}</Tag>
+                ))}
+              </dd>
             </div>
           ))}
         </dl>
       </section>
     </Page>
+  );
+}
+
+/** The org's logo on a small paper tile. Grey at rest, like the rest
+    of the page; its colours come in while you're on its row. */
+function LogoTile({ logo, org }: { logo: Logo; org: string }) {
+  return (
+    <span className={`xp-logo${logo.fill ? " is-fill" : ""}`}>
+      <img
+        src={`${import.meta.env.BASE_URL}${logo.src}`}
+        alt={`${org} logo`}
+        width={56}
+        height={56}
+        loading="lazy"
+        decoding="async"
+      />
+    </span>
+  );
+}
+
+/** "8 mos", "1 yr", "1 yr 4 mos". */
+function lengthLabel(months: number): string {
+  const y = Math.floor(months / 12);
+  const m = months % 12;
+  const mos = m ? `${m} mo${m === 1 ? "" : "s"}` : "";
+  return y ? `${y} yr${mos ? ` ${mos}` : ""}` : mos;
+}
+
+/** A small down arrow into a tray. */
+function DownloadMark() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11" />
+    </svg>
   );
 }

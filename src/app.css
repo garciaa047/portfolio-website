@@ -919,9 +919,9 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Experience page (ExperiencePage.tsx): one role per row, its dates in
-   a narrow left column and the role in full on the right. The same rows
-   carry education and skills beneath. */
+/* Experience page (ExperiencePage.tsx): one role per row, the org's
+   logo and the dates in a narrow left column and the role in full on
+   the right. The same rows carry education and skills beneath. */
 
 .xp-list,
 .xp-section {
@@ -956,6 +956,61 @@
   text-transform: uppercase;
   color: var(--text-soft);
 }
+/* How long the role ran, a step quieter than the dates. */
+.xp-length {
+  margin-top: calc(var(--space-1) * -1);
+  color: var(--text-muted);
+}
+
+/* The org's logo on a small tile of white paper, a label pasted in the
+   margin. The page is monochrome, so the logo is greyed at rest and
+   takes its colours while you're on its row. */
+.xp-logo {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-1);
+  padding: 8px;
+  background: var(--paper-0);
+  border: var(--border-hair);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-paper);
+  overflow: hidden;
+}
+.xp-logo.is-fill {
+  padding: 0;
+}
+.xp-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.05);
+  opacity: 0.85;
+  transition:
+    filter var(--dur-base, 220ms) var(--ease-out),
+    opacity var(--dur-base, 220ms) var(--ease-out);
+}
+.xp-entry:hover .xp-logo img,
+.xp-entry:focus-within .xp-logo img,
+.xp-entry:target .xp-logo img {
+  filter: none;
+  opacity: 1;
+}
+/* Touch screens have no hover, so the colours stay in. */
+@media (hover: none) {
+  .xp-logo img {
+    filter: none;
+    opacity: 1;
+  }
+}
+
+/* The résumé, one click from the top. */
+.xp-actions {
+  margin: calc(var(--space-4) * -1) 0 var(--space-6);
+}
+
 .xp-tense {
   display: inline-flex;
   align-items: center;
@@ -998,12 +1053,24 @@
 }
 .xp-skills dd {
   margin: 0;
-  color: var(--text-body);
-  line-height: var(--leading-normal);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-content: flex-start;
+}
+.xp-skills .xp-meta {
+  padding-top: var(--space-1);
+}
+
+/* Education's figures: the project cards' strip, a little narrower. */
+.xp-metrics {
+  max-width: var(--measure);
+  margin: var(--space-1) 0 var(--space-2);
 }
 
 .xp-section {
   margin-top: var(--space-9);
+  scroll-margin-top: calc(var(--nav-h) + var(--space-5));
 }
 .xp-section > h2 {
   margin: 0 0 var(--space-4);
@@ -1021,6 +1088,19 @@
     align-items: center;
     gap: var(--space-2) var(--space-3);
     padding-top: 0;
+  }
+  .xp-length {
+    margin-top: 0;
+  }
+  /* The logo heads the row, the dates beside it. */
+  .xp-logo {
+    width: 44px;
+    height: 44px;
+    padding: 6px;
+    margin: 0 var(--space-1) 0 0;
+  }
+  .xp-logo.is-fill {
+    padding: 0;
   }
 }
 
