@@ -125,8 +125,12 @@ export function NetworkViz({
     function draw() {
       if (cancelled || !ctx) return;
       const w = wrap!.clientWidth;
-      // Tall enough that each node in a column reads as its own dot.
-      const h = Math.max(330, Math.min(420, Math.round(w * 0.95)));
+      // Tall enough that each node in a column reads as its own dot. A
+      // phone-width card gets less, so the network isn't a tall tower.
+      const narrow = w < 420;
+      const h = narrow
+        ? Math.max(260, Math.round(w * 0.95))
+        : Math.max(330, Math.min(420, Math.round(w * 0.95)));
       canvas!.width = w * dpr;
       canvas!.height = h * dpr;
       canvas!.style.width = w + "px";
@@ -143,7 +147,8 @@ export function NetworkViz({
       const { result, attribution, stamp } = frame.current;
 
       // ---- geometry -------------------------------------------------
-      const gridSize = Math.min(h * 0.66, w * 0.24);
+      // Narrow: a smaller input plane, to leave the hidden layers room.
+      const gridSize = Math.min(h * 0.66, w * (narrow ? 0.19 : 0.24));
       const cell = gridSize / IMAGE_SIZE;
       const gridX = w * 0.055;
       const gridY = (h - gridSize) / 2 - h * 0.03;
