@@ -3,6 +3,7 @@ import { FlappyChart } from "../components/FlappyChart";
 import { FlowDiagram } from "../components/FlowDiagram";
 import { LinkArrow } from "../components/LinkArrow";
 import { Page } from "../components/Page";
+import { Rail } from "../components/Rail";
 import { Status } from "../components/Status";
 import { DoodleLab } from "../components/doodle/DoodleLab";
 import { ReplayTheater } from "../components/pandaplace/ReplayTheater";
@@ -45,7 +46,15 @@ export function ProjectsPage({
 
   return (
     <Page title="Projects" compact>
-      <ProjectRail />
+      <Rail
+        label="All projects"
+        items={projects.map((p) => ({
+          target: `project-${p.slug}`,
+          href: `#/projects/${p.slug}`,
+          num: p.index,
+          name: p.short,
+        }))}
+      />
       <ol className="proj-list">
         {projects.map((p) => (
           <li key={p.slug}>
@@ -54,102 +63,6 @@ export function ProjectsPage({
         ))}
       </ol>
     </Page>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* The rail: every project, pinned to the left edge as you scroll.     */
-
-function ProjectRail() {
-  const [active, setActive] = React.useState(0);
-  const listRef = React.useRef<HTMLOListElement>(null);
-  const markerRef = React.useRef<HTMLSpanElement>(null);
-
-  // The red marker follows your place on the page. Reading from a line
-  // 35% of the way down the window, it sits on a project's number while
-  // that project's top passes the line, and slides toward the next
-  // number in step with the scroll to the next project.
-  React.useEffect(() => {
-    const list = listRef.current;
-    const marker = markerRef.current;
-    if (!list || !marker) return;
-    let raf = 0;
-
-    const update = () => {
-      raf = 0;
-      const links = [...list.querySelectorAll<HTMLElement>("a")];
-      const cards = projects.map((p) =>
-        document.getElementById(`project-${p.slug}`),
-      );
-      if (links.length === 0 || cards.some((c) => !c)) return;
-
-      // Number centres, relative to the list.
-      const top0 = list.getBoundingClientRect().top;
-      const centres = links.map((a) => {
-        const r = a.getBoundingClientRect();
-        return r.top - top0 + r.height / 2;
-      });
-      // Where each card starts, against the reading line; the last
-      // card's end stands in as one more start.
-      const line = window.innerHeight * 0.35;
-      const starts = cards.map((c) => c!.getBoundingClientRect().top - line);
-      starts.push(cards[cards.length - 1]!.getBoundingClientRect().bottom - line);
-      // The first project counts from the top of the page, so the marker
-      // starts on 01 rather than partway down.
-      starts[0] = -window.scrollY;
-
-      // A fractional index into the numbers.
-      let i = 0;
-      while (i < cards.length - 1 && starts[i + 1] <= 0) i++;
-      const span = starts[i + 1] - starts[i];
-      const t = span > 0 ? Math.min(1, Math.max(0, -starts[i] / span)) : 0;
-      // The last card has no next number: hold on it.
-      const pos = i === cards.length - 1 ? i : i + t;
-
-      const lo = Math.floor(pos);
-      const hi = Math.min(lo + 1, centres.length - 1);
-      const y = centres[lo] + (centres[hi] - centres[lo]) * (pos - lo);
-      marker.style.transform = `translateY(${y.toFixed(1)}px) translateY(-50%)`;
-      marker.style.opacity = "1";
-      setActive(Math.round(pos));
-    };
-
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    // Cards change height as figures load and notes open.
-    const ro = new ResizeObserver(schedule);
-    ro.observe(document.body);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      ro.disconnect();
-    };
-  }, []);
-
-  return (
-    <nav className="proj-rail" aria-label="All projects">
-      {/* Beside the list, not in it; the rail is fixed, so both measure
-          from the same top. */}
-      <span ref={markerRef} className="proj-rail-marker" aria-hidden="true" />
-      <ol ref={listRef}>
-        {projects.map((p, i) => (
-          <li key={p.slug}>
-            <a
-              href={`#/projects/${p.slug}`}
-              aria-current={i === active ? "true" : undefined}
-            >
-              <span className="proj-rail-num">{p.index}</span>
-              <span className="proj-rail-name">{p.short}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
   );
 }
 

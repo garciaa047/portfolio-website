@@ -1029,18 +1029,19 @@
    left and its figure on the right, with a rail down the left edge to
    jump between them. */
 
-/* ---- The rail: every project down the left edge ------------------- */
-/* Fixed in the margin, so it costs the content nothing. Numbers only
-   until you reach for it; the names slide out on hover or focus. The
-   project in view is marked in red ink. */
-.proj-rail {
+/* ---- The rail (Rail.tsx), shared with Experience ------------------- */
+/* Every section down the left edge, fixed in the margin so it costs
+   the content nothing. Numbers only until you reach for it; the names
+   slide out on hover or focus. The section in view is marked in red
+   ink. */
+.rail {
   position: fixed;
   z-index: 5;
   left: var(--space-4);
   top: 50%;
   transform: translateY(-50%);
 }
-.proj-rail ol {
+.rail ol {
   list-style: none;
   margin: 0;
   padding: var(--space-3) 0;
@@ -1051,10 +1052,10 @@
   gap: clamp(var(--space-4), 6vh, var(--space-8));
   border-left: 2px solid var(--line-hair);
 }
-.proj-rail-num {
+.rail-num {
   font-weight: var(--weight-semibold);
 }
-.proj-rail a {
+.rail a {
   position: relative;
   display: flex;
   align-items: baseline;
@@ -1068,10 +1069,9 @@
   white-space: nowrap;
   transition: color var(--dur-fast) var(--ease-out);
 }
-/* The tick on the rail's line beside the project in view. */
 /* The marker: a red bar on the rail's line that follows your place on
    the page (ProjectRail sets its position as you scroll). */
-.proj-rail-marker {
+.rail-marker {
   position: absolute;
   z-index: 1;
   top: 0;
@@ -1085,14 +1085,14 @@
   pointer-events: none;
   will-change: transform;
 }
-.proj-rail a[aria-current="true"] {
+.rail a[aria-current="true"] {
   color: var(--annotation);
 }
-.proj-rail a:hover,
-.proj-rail a:focus-visible {
+.rail a:hover,
+.rail a:focus-visible {
   color: var(--text-strong);
 }
-.proj-rail-name {
+.rail-name {
   max-width: 0;
   overflow: hidden;
   opacity: 0;
@@ -1101,26 +1101,26 @@
     max-width var(--dur-base, 220ms) var(--ease-out),
     opacity var(--dur-base, 220ms) var(--ease-out);
 }
-.proj-rail:hover .proj-rail-name,
-.proj-rail:focus-within .proj-rail-name {
+.rail:hover .rail-name,
+.rail:focus-within .rail-name {
   max-width: 14rem;
   opacity: 1;
 }
 /* While open, the names sit on paper so they read over the page. */
-.proj-rail:hover ol,
-.proj-rail:focus-within ol {
+.rail:hover ol,
+.rail:focus-within ol {
   background: var(--surface-raised);
   box-shadow: var(--shadow-paper);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 /* Wide screens have the margin for the names to stay out. */
 @media (min-width: 1560px) {
-  .proj-rail-name {
+  .rail-name {
     max-width: 14rem;
     opacity: 1;
   }
-  .proj-rail:hover ol,
-  .proj-rail:focus-within ol {
+  .rail:hover ol,
+  .rail:focus-within ol {
     background: none;
     box-shadow: none;
   }
@@ -1128,7 +1128,7 @@
 /* Under 1280px the margin is too narrow to hold the numbers clear of
    the text, so the rail goes. */
 @media (max-width: 1279px) {
-  .proj-rail {
+  .rail {
     display: none;
   }
 }
