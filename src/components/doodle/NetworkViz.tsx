@@ -25,19 +25,30 @@ interface Edge {
   w: number;
 }
 
-/** Top-k strongest incoming weights per target node. The connections
-    worth drawing out of the 123,909 real ones. */
+/** Every other node of a hidden layer: half the dots, each one easy to
+    tell apart, still spread over the whole column. */
+function everyOther(n: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < n; i += 2) out.push(i);
+  return out;
+}
+
+/** Top-k strongest incoming weights per drawn target node, among the
+    drawn source nodes. The connections worth drawing out of the
+    123,909 real ones. Indices are real node numbers. */
 function topEdges(
   weights: Float32Array,
   nIn: number,
-  nOut: number,
+  targets: number[],
+  sources: number[] | null,
   k: number,
 ): Edge[] {
   const edges: Edge[] = [];
-  for (let j = 0; j < nOut; j++) {
+  for (const j of targets) {
     const row = j * nIn;
     const best: Edge[] = [];
-    for (let i = 0; i < nIn; i++) {
+    const ins = sources ?? Array.from({ length: nIn }, (_, i) => i);
+    for (const i of ins) {
       const w = weights[row + i];
       const aw = Math.abs(w);
       if (best.length < k) {
@@ -72,10 +83,20 @@ export function NetworkViz({
 
   const wiring = React.useMemo(() => {
     const [nIn, nH1, nH2, nOut] = model.layerSizes;
+    const s1 = everyOther(nH1);
+    const s2 = everyOther(nH2);
+    const outs = Array.from({ length: nOut }, (_, i) => i);
+    // Each real node number -> its slot in the drawn column.
+    const slot1 = new Map(s1.map((n, i) => [n, i]));
+    const slot2 = new Map(s2.map((n, i) => [n, i]));
     return {
-      e01: topEdges(model.weights[0], nIn, nH1, 2),
-      e12: topEdges(model.weights[1], nH1, nH2, 3),
-      e23: topEdges(model.weights[2], nH2, nOut, 12),
+      s1,
+      s2,
+      slot1,
+      slot2,
+      e01: topEdges(model.weights[0], nIn, s1, null, 3),
+      e12: topEdges(model.weights[1], nH1, s2, s1, 4),
+      e23: topEdges(model.weights[2], nH2, outs, s2, 10),
     };
   }, [model]);
 
@@ -104,8 +125,8 @@ export function NetworkViz({
     function draw() {
       if (cancelled || !ctx) return;
       const w = wrap!.clientWidth;
-      // Beside the tray, about its height: wide and short.
-      const h = Math.max(260, Math.min(380, Math.round(w * 0.5)));
+      // Tall enough that each node in a column reads as its own dot.
+      const h = Math.max(330, Math.min(420, Math.round(w * 0.95)));
       canvas!.width = w * dpr;
       canvas!.height = h * dpr;
       canvas!.style.width = w + "px";
@@ -150,8 +171,11 @@ export function NetworkViz({
             (colBot - colTop - 2 * pad) * (n === 1 ? 0.5 : i / (n - 1)),
         };
       };
-      const p1 = (i: number) => nodePos(x1, i, nH1);
-      const p2 = (i: number) => nodePos(x2, i, nH2);
+      // Only every other hidden node is drawn; these take real node
+      // numbers and place them in their drawn slot.
+      const { s1, s2, slot1, slot2 } = wiring;
+      const p1 = (i: number) => nodePos(x1, slot1.get(i) ?? 0, s1.length);
+      const p2 = (i: number) => nodePos(x2, slot2.get(i) ?? 0, s2.length);
       const po = (i: number) => nodePos(xo, i, nOut, 0.62);
 
       // ---- normalized activations ------------------------------------
@@ -308,12 +332,12 @@ export function NetworkViz({
       // ---- hidden nodes ------------------------------------------------
       const drawColumn = (
         pos: (i: number) => { x: number; y: number },
-        n: number,
+        nodes: number[],
         act: Float32Array | null,
         r: number,
         seg: number,
       ) => {
-        for (let i = 0; i < n; i++) {
+        for (const i of nodes) {
           const p = pos(i);
           let level = 0.12;
           if (act) level = 0.1 + 0.85 * act[i];
@@ -328,8 +352,8 @@ export function NetworkViz({
           ctx.fill();
         }
       };
-      drawColumn(p1, nH1, a1, 1.6, 0.5);
-      drawColumn(p2, nH2, a2, 2.3, 1.5);
+      drawColumn(p1, s1, a1, 2, 0.5);
+      drawColumn(p2, s2, a2, 3, 1.5);
 
       // ---- output row --------------------------------------------------
       const verdict = probs && probs[result!.top] >= 0.3;
