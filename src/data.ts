@@ -267,12 +267,21 @@ export const projects: Project[] = [
   },
 ];
 
+/** An organization's logo, served from public/experience. */
+export interface Logo {
+  src: string;
+  /** The mark fills its tile edge to edge (it has its own ground),
+      rather than sitting padded on paper. */
+  fill?: boolean;
+}
+
 /* The résumé's education entry. Coursework sits here, as it does there. */
 export const education = {
   school: "Toronto Metropolitan University",
   degree: "B.Sc. Computer Science",
   period: "Sep 2023 to Apr 2028",
   gpa: "4.19 / 4.33",
+  logo: { src: "experience/tmu.svg" } as Logo,
   notes: [
     "Academic Excellence Renewable Scholarship ($9,000 total), renewed annually for maintaining a 4.15+ GPA.",
     "Coursework: Data Structures, Algorithms, Databases, Operating Systems, Computer Security.",
@@ -345,6 +354,7 @@ export interface ExperienceItem {
   /** The tools the role used, as tags on the Experience page. Taken
       from the bullets, so they name nothing the résumé doesn't. */
   stack?: string[];
+  logo?: Logo;
   current?: boolean;
 }
 
@@ -369,6 +379,7 @@ export const experience: ExperienceItem[] = [
       },
     ],
     stack: ["FastAPI", "React", "PGVector", "MCP"],
+    logo: { src: "experience/rbc-borealis.webp" },
   },
   {
     period: "May 2026 to Dec 2026",
@@ -400,6 +411,7 @@ export const experience: ExperienceItem[] = [
       "Playwright",
       "Splunk",
     ],
+    logo: { src: "experience/rbc.svg" },
     current: true,
   },
   {
@@ -417,6 +429,7 @@ export const experience: ExperienceItem[] = [
       },
     ],
     stack: ["React", "Node.js", "PowerShell"],
+    logo: { src: "experience/bimen.webp" },
   },
   {
     // Cut from the résumé for space; this is its last wording there.
@@ -429,5 +442,6 @@ export const experience: ExperienceItem[] = [
       },
     ],
     stack: ["Laravel", "PHP", "KNN"],
+    logo: { src: "experience/wireless-freedom.webp", fill: true },
   },
 ];
