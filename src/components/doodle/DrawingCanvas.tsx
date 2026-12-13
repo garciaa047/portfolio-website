@@ -44,8 +44,9 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
     onClear: () => void;
     /** Called when the ghost finishes a sample and holds it. */
     onGhostEnd?: () => void;
-    /** Called when the visitor puts the pen down. */
-    onUserInk?: () => void;
+    /** Called when the visitor puts the pen down ("down") and when they
+        lift it, clear or undo ("up"). */
+    onUserInk?: (phase: "down" | "up") => void;
     /** Name of the sample the ghost is drawing, for the tray's label. */
     sampleName?: string;
     /** CSS width of the drawing surface; it stays square. */
@@ -228,7 +229,7 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
     e.preventDefault();
     // Taking the pen back from the ghost clears its specimen first.
     if (ghostRef.current !== "off") stopGhost(true);
-    onUserInk?.();
+    onUserInk?.("down");
     displayRef.current!.setPointerCapture(e.pointerId);
     currentRef.current = [toLocal(e)];
     setHasInk(true);
@@ -251,6 +252,7 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
     currentRef.current = null;
     redraw();
     onDraw(modelRef.current!, false);
+    onUserInk?.("up");
   };
 
   const clear = () => {
@@ -260,9 +262,11 @@ export const DrawingCanvas = React.forwardRef(function DrawingCanvas(
     setHasInk(false);
     redraw();
     onClear();
+    onUserInk?.("up");
   };
 
   const undo = () => {
+    onUserInk?.("up");
     if (ghostRef.current !== "off") {
       stopGhost(true);
       return;

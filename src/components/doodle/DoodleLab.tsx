@@ -81,16 +81,25 @@ export function DoodleLab({ theme }: { theme: "light" | "dark" }) {
     reelRef.current.timer = window.setTimeout(playNext, HOLD_MS);
   }, [playNext]);
 
-  // The visitor's pen: stop the reel, and restart it once they've left
-  // the tray alone for a while.
-  const handleUserInk = React.useCallback(() => {
-    const reel = reelRef.current;
-    window.clearTimeout(reel.timer);
-    window.clearTimeout(reel.idle);
-    setSample(null);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    reel.idle = window.setTimeout(playNext, IDLE_MS);
-  }, [playNext]);
+  // The visitor's pen: stop the reel while it's down, and restart the
+  // reel once they've left the tray alone for a while after lifting it.
+  // The quiet spell counts from the last pen-up, never from a pen-down,
+  // so a long stroke can't be cut off by the reel.
+  const handleUserInk = React.useCallback(
+    (phase: "down" | "up") => {
+      const reel = reelRef.current;
+      window.clearTimeout(reel.timer);
+      window.clearTimeout(reel.idle);
+      if (phase === "down") {
+        setSample(null);
+        return;
+      }
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        return;
+      reel.idle = window.setTimeout(playNext, IDLE_MS);
+    },
+    [playNext],
+  );
 
   React.useEffect(() => {
     let alive = true;
