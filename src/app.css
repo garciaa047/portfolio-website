@@ -1150,7 +1150,7 @@
 }
 
 .proj-row.is-wide {
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
 }
 
 .proj-text {
@@ -1180,18 +1180,28 @@
 
 /* The numbers. No rules around them: hairlines on this page only ever
    divide one project from the next. */
+/* A shaded panel, one equal column per number, short vertical rules
+   between them. Vertical, so they never read as the horizontal
+   hairlines that divide projects. */
 .proj-metrics {
   margin: 0;
-  padding: var(--space-2) 0;
+  padding: var(--space-3) 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-  gap: var(--space-3) var(--space-5);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  background: var(--field-shade);
+  border-radius: var(--radius-sm);
 }
 .proj-metrics > div {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
   gap: var(--space-2);
+  min-width: 0;
+  padding: 0 var(--space-3);
+}
+.proj-metrics > div + div {
+  border-left: 1px solid var(--line-hair);
 }
 .proj-metrics dd {
   margin: 0;
@@ -1886,6 +1896,17 @@
 
 /* Phones: the doodle bench and the diagrams stack. */
 @media (max-width: 700px) {
+  /* Three stats across a phone: tighter cells, smaller labels, so they
+     stay in columns without running long. */
+  .proj-metrics > div {
+    padding: 0 var(--space-2);
+  }
+  .proj-metrics dd {
+    font-size: var(--text-lg);
+  }
+  .proj-metrics dt {
+    font-size: 0.75rem;
+  }
   .lab-grid {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
