@@ -290,7 +290,7 @@ export const education = {
   ],
   notes: [
     "Academic Excellence Renewable Scholarship ($9,000 total), renewed annually for maintaining a 4.15+ GPA.",
-    "Coursework: Data Structures, Algorithms, Databases, Operating Systems, Computer Security.",
+    "Relevant coursework: Data Structures, Algorithms, Databases, Operating Systems, Computer Security.",
   ],
 };
 
@@ -345,11 +345,11 @@ export const skills: SkillCategory[] = [
   },
 ];
 
-/** One résumé bullet. `bold` is the phrase the résumé sets in bold;
-    it must appear word for word in `text`. */
+/** One résumé bullet. `bold` is the phrase, or phrases, the résumé
+    sets in bold; each must appear word for word in `text`. */
 export interface ExperienceBullet {
   text: string;
-  bold?: string;
+  bold?: string | string[];
 }
 
 export interface ExperienceItem {
@@ -384,7 +384,7 @@ export const experience: ExperienceItem[] = [
     short: "RBC Borealis",
     bullets: [
       {
-        text: "Joining the RAG platform team, building LLM Q&A on internal policies (FastAPI, React, PGVector, MCP).",
+        text: "Selected for the RAG platform team to build LLM Q&A on internal policies (FastAPI, React, PGVector, MCP).",
       },
     ],
     stack: ["FastAPI", "React", "PGVector", "MCP"],
@@ -397,20 +397,24 @@ export const experience: ExperienceItem[] = [
     short: "RBC",
     bullets: [
       {
-        text: "Built a full-stack mortgage switch pre-approval flow (Angular, Spring Boot REST APIs, OpenAPI, Camunda) reaching 4M+ visitors, on a platform processing ~10,000 pre-approvals/month ($50M+).",
-        bold: "4M+ visitors",
+        text: "Built the landing page plus frontend pages and Spring Boot REST APIs across a mortgage switch pre-approval flow (Angular, OpenAPI, Camunda) serving 4M+ visitors/month and ~10,000 pre-approvals/month ($50M+).",
+        bold: "4M+ visitors/month",
       },
       {
-        text: "Co-built an LLM PR review workflow enforcing repo-specific conventions, adopted by 30+ developers.",
-        bold: "adopted by 30+ developers",
+        text: "Co-built an LLM pre-PR review tool that enforces repo-specific conventions before code is pushed, adopted by 30+ developers; on 20+ past PRs, it caught 95%+ of human reviewer comments plus issues they missed.",
+        bold: ["adopted by 30+ developers", "95%+ of human reviewer comments"],
       },
       {
         text: "Automated visual regression tests in Playwright for ~20 UAT pages, replacing 2–3 hours of manual review.",
         bold: "2–3 hours of manual review",
       },
       {
-        text: "Remediated 15+ P1/P2 vulnerabilities across 10+ repos within SLA, unblocking releases, and built a Splunk dashboard tracking real-time production errors by name and count.",
-        bold: "15+ P1/P2 vulnerabilities",
+        text: "Fixed 15+ P1/P2 vulnerabilities (secrets, unsafe input, old dependencies) in 10+ repos, unblocking 5 releases.",
+        bold: ["15+ P1/P2 vulnerabilities", "5 releases"],
+      },
+      {
+        text: "Built a Splunk error dashboard that caught 50+ failed leads from a downstream bug in minutes, not days.",
+        bold: "50+ failed leads",
       },
     ],
     stack: [

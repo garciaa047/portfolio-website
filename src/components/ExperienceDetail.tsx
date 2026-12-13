@@ -1,3 +1,4 @@
+import type React from "react";
 import type { ExperienceItem } from "../data";
 
 /**
@@ -44,15 +45,21 @@ export function ExperienceDetail({
   );
 }
 
-/** The text with its bold phrase set in <strong>. */
-function emphasize(text: string, bold?: string) {
-  const at = bold ? text.indexOf(bold) : -1;
-  if (!bold || at < 0) return text;
-  return (
-    <>
-      {text.slice(0, at)}
-      <strong>{bold}</strong>
-      {text.slice(at + bold.length)}
-    </>
-  );
+/** The text with its bold phrases set in <strong>. A phrase missing
+    from the text is skipped, so a wording change can't break the page. */
+function emphasize(text: string, bold?: string | string[]) {
+  const phrases = (Array.isArray(bold) ? bold : bold ? [bold] : [])
+    .map((p) => ({ p, at: text.indexOf(p) }))
+    .filter((x) => x.at >= 0)
+    .sort((a, b) => a.at - b.at);
+  if (phrases.length === 0) return text;
+  const out: React.ReactNode[] = [];
+  let from = 0;
+  for (const { p, at } of phrases) {
+    if (at < from) continue; // overlaps the one before
+    out.push(text.slice(from, at), <strong key={at}>{p}</strong>);
+    from = at + p.length;
+  }
+  out.push(text.slice(from));
+  return <>{out}</>;
 }
