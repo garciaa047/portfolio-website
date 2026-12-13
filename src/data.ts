@@ -445,7 +445,7 @@ export const experience: ExperienceItem[] = [
       },
     ],
     stack: ["React", "Node.js", "PowerShell"],
-    logo: { src: "experience/bimen.webp", ground: "#8a9fd0" },
+    logo: { src: "experience/bimen.webp", ground: "#ffffff" },
   },
   {
     // Cut from the résumé for space; this is its last wording there.
