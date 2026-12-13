@@ -4,6 +4,11 @@ import { IMAGE_SIZE } from "../../lib/doodleNet";
 
 const MONO = '"Space Mono", ui-monospace, monospace';
 const PULSE_MS = 620;
+// While the visitor draws, results land every ~70 ms. Each pulse runs the
+// full width of the network; new ones leave at most this often, and no
+// more than this many ride the wires at once.
+const PULSE_GAP_MS = 220;
+const PULSE_MAX = 3;
 
 /** Everything the viz needs about the latest inference, kept in a ref so
     pointer-rate updates never re-render the React tree. */
@@ -88,6 +93,11 @@ export function NetworkViz({
     let raf = 0;
     let t = 0;
     let cancelled = false;
+    // Launch times of the pulses in flight, oldest first.
+    let pulses: number[] = [];
+    let seenStamp = 0;
+    let pending = false;
+    let lastLaunch = -Infinity;
 
     const [, nH1, nH2, nOut] = model.layerSizes;
 
@@ -160,11 +170,29 @@ export function NetworkViz({
       const a2 = norm(result?.activations[2]);
       const probs = result ? result.probs : null;
 
-      const pulseAge = performance.now() - stamp;
-      const pulse = !reduce && result && pulseAge < PULSE_MS;
-      const front = pulse
-        ? gridX + gridSize + (xo - gridX - gridSize) * (pulseAge / PULSE_MS)
-        : -1;
+      // A new result queues a pulse; it leaves once the last one has a
+      // head start, and each one runs all the way to the output.
+      const now = performance.now();
+      if (!result || reduce) {
+        pulses = [];
+        pending = false;
+      } else if (stamp !== seenStamp) {
+        seenStamp = stamp;
+        pending = true;
+      }
+      pulses = pulses.filter((p) => now - p < PULSE_MS);
+      if (
+        pending &&
+        now - lastLaunch >= PULSE_GAP_MS &&
+        pulses.length < PULSE_MAX
+      ) {
+        pulses.push(now);
+        lastLaunch = now;
+        pending = false;
+      }
+      const fronts = pulses.map(
+        (p) => gridEnd + (xo - gridEnd) * ((now - p) / PULSE_MS),
+      );
 
       // ---- the input plane -------------------------------------------
       ctx.strokeStyle = ink;
@@ -252,8 +280,10 @@ export function NetworkViz({
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
 
-          // the inference pulse riding the wire
-          if (pulse && front > Math.min(a.x, b.x) && front < Math.max(a.x, b.x)) {
+          // the inference pulses riding the wire
+          for (const front of fronts) {
+            if (front <= Math.min(a.x, b.x) || front >= Math.max(a.x, b.x))
+              continue;
             const f = (front - a.x) / (b.x - a.x);
             const px = a.x + (b.x - a.x) * f;
             const py = a.y + (b.y - a.y) * f;
