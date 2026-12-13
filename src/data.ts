@@ -282,6 +282,12 @@ export const education = {
   period: "Sep 2023 to Apr 2028",
   gpa: "4.19 / 4.33",
   logo: { src: "experience/tmu.svg" } as Logo,
+  /** The figures worth reading first, set like a project's metrics. */
+  metrics: [
+    { value: "4.19", label: "cGPA, out of 4.33" },
+    { value: "$9,000", label: "Academic Excellence Scholarship" },
+    { value: "2028", label: "expected graduation" },
+  ],
   notes: [
     "Academic Excellence Renewable Scholarship ($9,000 total), renewed annually for maintaining a 4.15+ GPA.",
     "Coursework: Data Structures, Algorithms, Databases, Operating Systems, Computer Security.",
@@ -350,6 +356,8 @@ export interface ExperienceItem {
   period: string;
   role: string;
   org: string;
+  /** The org cut to a name, for the Experience page's side rail. */
+  short: string;
   bullets: ExperienceBullet[];
   /** The tools the role used, as tags on the Experience page. Taken
       from the bullets, so they name nothing the résumé doesn't. */
@@ -373,6 +381,7 @@ export const experience: ExperienceItem[] = [
     period: "Jan 2027 to Apr 2027",
     role: "Machine Learning Software Engineer Intern",
     org: "RBC Borealis",
+    short: "RBC Borealis",
     bullets: [
       {
         text: "Joining the RAG platform team, building LLM Q&A on internal policies (FastAPI, React, PGVector, MCP).",
@@ -385,6 +394,7 @@ export const experience: ExperienceItem[] = [
     period: "May 2026 to Dec 2026",
     role: "Software Developer Intern",
     org: "Royal Bank of Canada (RBC)",
+    short: "RBC",
     bullets: [
       {
         text: "Built a full-stack mortgage switch pre-approval flow (Angular, Spring Boot REST APIs, OpenAPI, Camunda) reaching 4M+ visitors, on a platform processing ~10,000 pre-approvals/month ($50M+).",
@@ -418,6 +428,7 @@ export const experience: ExperienceItem[] = [
     period: "May 2025 to Aug 2025",
     role: "Software Engineer Intern",
     org: "Bimen Business Consultants",
+    short: "Bimen",
     bullets: [
       {
         text: "Migrated a client's Excel inventory and legacy order system to a full stack React/Node.js warehouse tool, cutting inventory work ~75% and eliminating manual entry errors.",
@@ -436,6 +447,7 @@ export const experience: ExperienceItem[] = [
     period: "Oct 2022 to Apr 2023",
     role: "Web Developer (Volunteer)",
     org: "Wireless Freedom",
+    short: "Wireless Freedom",
     bullets: [
       {
         text: "Built a full stack website with Laravel (PHP) and implemented a K Nearest Neighbours model to predict clients' next purchases from purchase history.",
