@@ -1069,21 +1069,23 @@
   transition: color var(--dur-fast) var(--ease-out);
 }
 /* The tick on the rail's line beside the project in view. */
-.proj-rail a::before {
-  content: "";
+/* The marker: a red bar on the rail's line that follows your place on
+   the page (ProjectRail sets its position as you scroll). */
+.proj-rail-marker {
   position: absolute;
+  z-index: 1;
+  top: 0;
   left: -2px;
-  top: 10%;
-  bottom: 10%;
   width: 3px;
-  background: transparent;
-  transition: background var(--dur-fast) var(--ease-out);
+  height: 1.75rem;
+  border-radius: 2px;
+  background: var(--annotation);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
 }
 .proj-rail a[aria-current="true"] {
   color: var(--annotation);
-}
-.proj-rail a[aria-current="true"]::before {
-  background: var(--annotation);
 }
 .proj-rail a:hover,
 .proj-rail a:focus-visible {
